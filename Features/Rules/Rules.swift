@@ -114,7 +114,8 @@ struct RuleList: View {
 
 private struct ThresholdEditor: View {
     @Binding var policy: Policy
-    @State private var values = ModelDefaults.thresholds
+    @State private var percentages = ModelDefaults.thresholds.map { Int(($0 * 100).rounded()) }
+    private var values: [Double] { percentages.map { Double($0) / 100 } }
     @Environment(\.dismiss) private var dismiss
     private let names = ["Conservative", "Balanced", "Aggressive"]
 
@@ -123,18 +124,18 @@ private struct ThresholdEditor: View {
             Section {
                 ForEach(names.indices, id: \.self) { i in
                     Stepper(names[i] + " " + values[i].formatted(.percent),
-                            value: $values[i], in: 0.5...1, step: 0.01)
+                            value: $percentages[i], in: 50...100)
                 }
             } footer: {
                 Text("Higher thresholds reduce false alarms. Keep Conservative above Balanced and Balanced above Aggressive. Only defaults were evaluated on held-out SMS.")
             }
-            Button("Restore evaluated defaults") { values = ModelDefaults.thresholds }
+            Button("Restore evaluated defaults") { percentages = ModelDefaults.thresholds.map { Int(($0 * 100).rounded()) } }
             Button("Save thresholds") {
                 policy.customThresholds = values == ModelDefaults.thresholds ? nil : values
                 dismiss()
             }.disabled(!Policy.validThresholds(values))
         }
         .navigationTitle("Thresholds")
-        .onAppear { values = policy.thresholds }
+        .onAppear { percentages = policy.thresholds.map { Int(($0 * 100).rounded()) } }
     }
 }

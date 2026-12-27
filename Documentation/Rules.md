@@ -8,7 +8,7 @@ Open Rules → Custom rules → New rule. Give the rule a short name and choose 
 2. Trusted senders bypass filtering. Trust wins if an older file contains both entries.
 3. Blocked senders request junk. Then custom rules run in displayed order, followed by the original saved phrase list.
 4. The promotion preference can flag offers as junk.
-5. Personal sensitivity adjusts the mixed-signal threshold. Strict also flags offers by default.
+5. Personal sensitivity adjusts the spam probability threshold. Aggressive also flags offers by default.
 6. The shared baseline handles remaining messages. No clear match means normal delivery.
 
 Allow and Protect stop later filters and use the same iOS allow action. Junk, Promotion and Transaction request their respective Messages categories. No rule deletes a message or changes a previous delivery. Explicit allow rules can bypass scam checks. Only protect senders you have verified independently.
@@ -20,7 +20,7 @@ Allow and Protect stop later filters and use the same iOS allow action. Junk, Pr
 - Text uses Unicode canonical composition, lowercasing and collapsed whitespace. Keywords match whole letter, number or underscore tokens. Phrases are literal substrings. No user regular expressions run.
 - Suspicious URL and Phishing risk use the same [bounded offline assessment](Phishing.md). The URL condition matches anomalous link signals even below High.
 - Category means the balanced classification before rules, personal thresholds or promotions settings. This avoids circular dependencies.
-- Spam probability uses a logistic regression fit to the same 32 synthetic feature combinations as the baseline. The rounded estimate is uncalibrated on real messages. Phishing risk uses the independent indicator score. Thresholds are inclusive whole numbers from 1 to 100.
+- Spam probability uses the calibrated [UCI SMS model](../MLTraining/README.md). Custom conditions compare rounded whole percentages and abstain when inference is unavailable. Phishing risk uses the independent indicator score. Thresholds are inclusive whole numbers from 1 to 100.
 
 ## Warnings and storage
 

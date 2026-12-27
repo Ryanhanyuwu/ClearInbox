@@ -110,7 +110,9 @@ enum ClassificationEngine {
         var modelVersion: String { ModelDefaults.version }
         var finalDecision: MessageCategory { decision.category }
         var reasonCodes: [ReasonCode] {
-            guard let probability = spamProbability else { return [decision.reason, .inferenceUnavailable] }
+            guard let probability = spamProbability else {
+                return decision.reason == .inferenceUnavailable ? [.inferenceUnavailable] : [decision.reason, .inferenceUnavailable]
+            }
             let outcome: ReasonCode = probability >= threshold ? .modelSpam : .modelBelowThreshold
             return decision.reason == outcome ? [outcome] : [decision.reason, outcome]
         }

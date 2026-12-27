@@ -44,6 +44,14 @@ struct InboxSettings: View {
                 } header: { Text("Data management") } footer: {
                     Text("To remove a saved rule, swipe left on it in Rules.")
                 }
+                Section("Model") {
+                    DisclosureGroup("Spam detection · " + ModelDefaults.version) {
+                        Text("Checks run on this device. The model was trained on normalized, deduplicated public English SMS. Your messages never train this model. Newer scams and other languages may be missed.")
+                        Text("SMS Spam Collection, T. Almeida and J. Hidalgo (2011), UCI Machine Learning Repository. Features were transformed to train a calibrated classifier.")
+                        Link("Dataset source", destination: URL(string: "https://doi.org/10.24432/C5CC84")!)
+                        Link("CC BY 4.0 license", destination: URL(string: "https://creativecommons.org/licenses/by/4.0/")!)
+                    }
+                }
                 Section("Help") {
                     NavigationLink { SetupGuide() } label: {
                         Label("Setup and recovery", systemImage: "questionmark.circle")

@@ -29,7 +29,7 @@ Messages decides eligibility, placement and notifications. Allow may still land 
 ## Controls and recovery
 
 - Set an exact trusted sender and repeat the prize test. Expect Allow. Replace with a block and send a nonempty ordinary text. Expect Junk. Remove the rule, add a unique phrase and check matching and unrelated texts with the app closed. Check for save errors. Repeat after the first unlock following a reboot.
-- Switch to Strict and repeat the promotion. Expect Junk unless the promotion preference overrides it. Reset rules after testing.
+- Switch to Aggressive and repeat the promotion. Expect Junk unless the promotion preference overrides it. Reset rules after testing.
 - Compare a known contact, iMessage and a new unknown number with ClearInbox deselected. Do not attribute system filtering to ClearInbox. RCS is outside this test plan.
 - Open a misclassified thread in Junk or Spam and use Not Junk or Not Spam where available. Mark known if appropriate. Future rule changes cannot move existing messages.
 - Verify automatic checks do not change manual counts or create a history. Record only OS version, build, case ID, expected action and observed folder. Never capture real senders, bodies or codes.

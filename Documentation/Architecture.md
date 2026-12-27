@@ -4,6 +4,6 @@ Home shows user-confirmed setup and links to Rules and Analyze. Activity display
 
 Both targets compile Core and package Risk.mlmodel. The extension reads policy per request and returns allow, junk, promotion or transaction to Messages. No extension data flows back to the host. Messages owns delivery, review and recovery.
 
-See [rule precedence and normalization](Rules.md). The engine computes the balanced category as immutable input to custom conditions. A separate synthetic logistic estimate supports spam probability thresholds. The original Core ML model still handles mixed risk signals.
+See [rule precedence and normalization](Rules.md). The engine computes the balanced category as immutable input to custom conditions. The shared [ClassificationEngine](../MLTraining/README.md) runs the calibrated Core ML model once per check and shares its probability with the rule engine and manual analysis. The extension reads the same validated thresholds.
 
 No credentials, backend or provider SDKs are required. Future providers must isolate OAuth tokens in Keychain and never receive SMS content.
