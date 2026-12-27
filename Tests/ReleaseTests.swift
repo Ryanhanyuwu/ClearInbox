@@ -13,17 +13,30 @@ final class ReleaseTests: XCTestCase {
 
     @MainActor
     func testSetupRendering() throws {
-        for scheme in [ColorScheme.light, .dark] {
-            let view = NavigationStack { SetupGuide(welcome: true) }
-                .environment(\.colorScheme, scheme)
-                .dynamicTypeSize(.accessibility2)
-                .frame(width: 375, height: 812)
-            let image = try XCTUnwrap(ImageRenderer(content: view).uiImage)
-            XCTAssertEqual(image.size.width, 375)
+        // NavigationStack and ScrollView need a live UIKit hierarchy.
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let window = UIWindow(windowScene: scene)
+        window.frame = CGRect(x: 0, y: 0, width: 375, height: 812)
+        defer { window.isHidden = true }
+        var renders = [Data]()
+        for style in [UIUserInterfaceStyle.light, .dark] {
+            let host = UIHostingController(rootView: NavigationStack {
+                SetupGuide(welcome: true)
+            }.dynamicTypeSize(.accessibility2))
+            window.overrideUserInterfaceStyle = style
+            window.rootViewController = host
+            window.isHidden = false
+            window.layoutIfNeeded()
+            XCTAssertEqual(host.traitCollection.userInterfaceStyle, style)
+            let image = UIGraphicsImageRenderer(bounds: window.bounds).image { _ in
+                XCTAssertTrue(window.drawHierarchy(in: window.bounds, afterScreenUpdates: true))
+            }
+            renders.append(try XCTUnwrap(image.pngData()))
             let attachment = XCTAttachment(image: image)
             attachment.lifetime = .keepAlways
             add(attachment)
         }
+        XCTAssertFalse(renders[0] == renders[1], "Setup should render differently in dark mode")
     }
 
     func testWarmClassificationCost() throws {

@@ -13,11 +13,13 @@ final class ReleaseJourney: XCTestCase {
         let tabs = app.tabBars.buttons
         XCTAssertTrue(tabs["Home"].waitForExistence(timeout: 30))
         try app.performAccessibilityAudit(for: [.sufficientElementDescription])
-        let light = app.screenshot().pngRepresentation
+        XCTAssertTrue(app.descendants(matching: .any)["setup.light"].firstMatch.waitForExistence(timeout: 10))
+        app.terminate()
         device.appearance = .dark
+        app.launch()
         XCTAssertTrue(app.navigationBars["ClearInbox"].waitForExistence(timeout: 10))
         try app.performAccessibilityAudit(for: [.sufficientElementDescription])
-        XCTAssertFalse(light == app.screenshot().pngRepresentation, "Appearance did not change")
+        XCTAssertTrue(app.descendants(matching: .any)["setup.dark"].firstMatch.waitForExistence(timeout: 10))
         for title in ["Activity", "Rules", "Analyze", "Settings"] {
             tabs[title].tap()
             XCTAssertTrue(app.navigationBars[title].waitForExistence(timeout: 10))

@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct Home: View {
+    @Environment(\.colorScheme) private var appearance
     @Binding var tab: InboxTab
     let policy: Policy
     @AppStorage("confirmedSetup") private var confirmed = false
@@ -17,6 +18,7 @@ struct Home: View {
                                detail: confirmed ? "Activation is unverified. Check your selection in iPhone Settings." : "Check iPhone Settings for eligible texts. Activation is unverified.",
                                color: confirmed ? .teal : .blue)
                     }
+                    .accessibilityIdentifier(appearance == .dark ? "setup.dark" : "setup.light")
                 }
                 Section {
                     PrimaryAction(title: "Analyze a message", symbol: "magnifyingglass") { tab = .analyze }
