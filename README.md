@@ -1,5 +1,6 @@
 # ClearInbox
 
+See the [Windows CI and TestFlight guide](Documentation/Delivery.md) for the existing public repository, signing and manual distribution.
 An iPhone prototype for iOS 17 and later. SwiftData sets the minimum version. Analyze a pasted message offline, adjust sensitivity, and override decisions with sender and phrase rules. The embedded IdentityLookup extension handles eligible unknown-sender SMS/MMS after activation. No iMessage scanning, message history access or email integration.
 
 ## Windows to GitHub Actions
@@ -16,13 +17,13 @@ gh repo create ClearInbox --public --source=. --remote=origin --push
 gh run list --workflow ios-ci.yml
 ```
 
-For an existing empty repository, replace the creation command with `git remote add origin https://github.com/OWNER/ClearInbox.git` then `git push -u origin main`. Check Actions → iOS CI for logs and the XCTest result bundle. Subsequent pushes and pull requests trigger the same job. The standard macOS runner installs XcodeGen and runs simulator tests. This produces no installable phone build.
+For an existing empty repository, replace the creation command with `git remote add origin https://github.com/OWNER/ClearInbox.git` then `git push -u origin main`. Check Actions → iOS CI for logs and the simulator-diagnostics summary. Subsequent pushes and pull requests trigger the same job. The standard macOS runner installs XcodeGen and runs simulator tests. This produces no installable phone build.
 
 ## Try it
 
 In Analyze enter “Verify your password https://example.invalid” and check for a phishing warning. Add a sender to test a trust override. Remove it by swiping in Rules. Strict also flags recognized promotions. These English heuristics and synthetic model can miss scams or flag legitimate messages. Never rely on a negative result as proof of safety.
 
-For a signed phone build, replace org.example.ClearInbox throughout project.yml, Shared.entitlements and Core/Filter.swift with your unique identifier stem. Register both bundle IDs and the matching App Group in Apple Developer, enable the group for both targets and provision both under one team. Generate with `xcodegen generate` on macOS and sign using Xcode or a separately configured secure signing job. Select ClearInbox in Messages filtering settings. Settings paths vary by iOS version. Review Junk in Messages directly.
+For a signed phone build, replace org.example.ClearInbox throughout project.yml, Shared.entitlements and Core/Filter.swift with your unique identifier stem. Register both bundle IDs and the matching App Group in Apple Developer, enable the group for both targets and provision both under one team. Generate with `bash Scripts/generate.sh` on macOS and sign using Xcode or use the manual TestFlight workflow with the original placeholder IDs. Select ClearInbox in Messages filtering settings. Settings paths vary by iOS version. Review Junk in Messages directly.
 
 ## Model
 

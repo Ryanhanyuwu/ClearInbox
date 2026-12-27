@@ -15,8 +15,10 @@ targets:
     sources: [App, Features, Core]
     settings:
       PRODUCT_BUNDLE_IDENTIFIER: org.example.ClearInbox
+      PROVISIONING_PROFILE_SPECIFIER: $(APP_PROFILE_UUID)
       CODE_SIGN_ENTITLEMENTS: Shared.entitlements
       GENERATE_INFOPLIST_FILE: YES
+      ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
       INFOPLIST_KEY_UILaunchScreen_Generation: YES
       INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
     dependencies:
@@ -28,6 +30,7 @@ targets:
     sources: [MessageFilterExtension, Core]
     settings:
       PRODUCT_BUNDLE_IDENTIFIER: org.example.ClearInbox.Filter
+      PROVISIONING_PROFILE_SPECIFIER: $(FILTER_PROFILE_UUID)
       CODE_SIGN_ENTITLEMENTS: Shared.entitlements
       APPLICATION_EXTENSION_API_ONLY: YES
       SKIP_INSTALL: YES

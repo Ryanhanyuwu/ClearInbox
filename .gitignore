@@ -14,3 +14,15 @@ __pycache__/
 .env*
 *.sqlite*
 *.store*
+App/Assets.xcassets/AppIcon.appiconset/Icon.png
+*.p8
+*.pem
+*.cer
+*.crt
+*.csr
+*.key
+*.pfx
+*.provisionprofile
+*.keychain*
+*.b64
+private_keys/

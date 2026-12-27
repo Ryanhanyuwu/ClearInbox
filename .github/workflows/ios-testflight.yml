@@ -1,0 +1,49 @@
+name: iOS TestFlight
+on: workflow_dispatch
+permissions:
+  contents: read
+concurrency:
+  group: testflight
+  cancel-in-progress: false
+jobs:
+  release:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.ref_protected && github.repository == 'Ryanhanyuwu/ClearInbox'
+    environment: testflight
+    runs-on: macos-26
+    timeout-minutes: 45
+    env:
+      APP_ID: ${{ vars.APP_BUNDLE_ID }}
+      TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+      - name: Prepare release identifiers and project
+        run: |
+          set -euo pipefail
+          [[ "$TEAM_ID" =~ ^[A-Z0-9]{10}$ && "$APP_ID" =~ ^[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+$ && "$APP_ID" != org.example.* ]]
+          sed -i '' "s/org\.example\.ClearInbox/$APP_ID/g" project.yml Shared.entitlements Core/Filter.swift
+          bash Scripts/generate.sh
+      - name: Sign, archive and export
+        env:
+          P12_BASE64: ${{ secrets.P12_BASE64 }}
+          P12_PASSWORD: ${{ secrets.P12_PASSWORD }}
+          APP_PROFILE_BASE64: ${{ secrets.APP_PROFILE_BASE64 }}
+          FILTER_PROFILE_BASE64: ${{ secrets.FILTER_PROFILE_BASE64 }}
+        run: bash Scripts/archive.sh
+      - name: Upload to App Store Connect
+        env:
+          KEY_ID: ${{ vars.ASC_KEY_ID }}
+          ISSUER_ID: ${{ vars.ASC_ISSUER_ID }}
+          ASC_KEY_BASE64: ${{ secrets.ASC_KEY_BASE64 }}
+        run: |
+          set -euo pipefail
+          umask 077
+          [[ "$KEY_ID" =~ ^[A-Z0-9]{10}$ && "$ISSUER_ID" =~ ^[0-9a-fA-F-]{36}$ ]]
+          cd "$RUNNER_TEMP"
+          mkdir private_keys
+          trap 'rm -f "private_keys/AuthKey_$KEY_ID.p8"' EXIT
+          printf %s "${ASC_KEY_BASE64:?}" | base64 -D > "private_keys/AuthKey_$KEY_ID.p8"
+          unset ASC_KEY_BASE64
+          xcrun altool --upload-app -f export/ClearInbox.ipa -t ios --apiKey "$KEY_ID" --apiIssuer "$ISSUER_ID"
