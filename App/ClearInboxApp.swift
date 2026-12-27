@@ -7,9 +7,23 @@ import SwiftData
     init() {}
 }
 
+enum AppAppearance: String, CaseIterable {
+    case system = "System", light = "Light", dark = "Dark"
+
+    var scheme: ColorScheme? {
+        switch self {
+        case .system: return nil
+        case .light: return .light
+        case .dark: return .dark
+        }
+    }
+}
+
 @main struct ClearInboxApp: App {
+    @AppStorage("appearance") private var appearance = AppAppearance.system
+
     var body: some Scene {
-        WindowGroup { InboxTabs() }.modelContainer(for: Totals.self)
+        WindowGroup { InboxTabs().preferredColorScheme(appearance.scheme) }.modelContainer(for: Totals.self)
     }
 }
 

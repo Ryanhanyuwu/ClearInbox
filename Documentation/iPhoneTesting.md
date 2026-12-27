@@ -48,6 +48,6 @@ No device was connected to the preparation workspace. All rows below await obser
 | F · Recovery | Find the test thread in Messages and restore it using available system controls | Pending |
 | G · Privacy | Automatic traffic leaves no app activity or changed feedback. Test counters, reset and background clear independently | Pending |
 | H · Performance | With development signing and Instruments where available, record cold and warm extension time, peak memory, failures and pressure under repeated synthetic inputs | Pending |
-| I · Usability | Inspect contrast, largest text, VoiceOver order, Reduce Motion, disabled controls, setup and recovery in both appearances | Pending |
+| I · Usability | Verify Settings → Display → Appearance follows iOS in System mode and honors both overrides. Inspect contrast, largest text, VoiceOver order, Reduce Motion, disabled controls, setup and recovery in both appearances | Pending |
 
 If eligibility cannot be established, mark the case inconclusive and repeat using a new sender. Do not treat a simulator classification as carrier delivery evidence.

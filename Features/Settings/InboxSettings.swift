@@ -3,6 +3,7 @@ import SwiftData
 
 struct InboxSettings: View {
     @Binding var profile: Personalization
+    @AppStorage("appearance") private var appearance = AppAppearance.system
     @AppStorage("countChecks") private var counting = true
     @AppStorage("clearOnExit") private var clear = false
     @Query private var totals: [Totals]
@@ -31,6 +32,13 @@ struct InboxSettings: View {
                         .disabled((totals.first?.checks ?? 0) == 0)
                 } header: { Text("Data management") } footer: {
                     Text("To remove a saved rule, swipe left on it in Rules.")
+                }
+                Section("Display") {
+                    Picker("Appearance", selection: $appearance) {
+                        ForEach(AppAppearance.allCases, id: \.self) { option in
+                            Text(option.rawValue).tag(option)
+                        }
+                    }
                 }
                 Section("Application information") {
                     LabeledContent("App", value: "ClearInbox")

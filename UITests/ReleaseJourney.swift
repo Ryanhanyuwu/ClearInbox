@@ -4,18 +4,15 @@ final class ReleaseJourney: XCTestCase {
     @MainActor
     func testNavigationAndAccessibleControls() throws {
         let app = XCUIApplication()
-        app.launchArguments = ["-completedWelcome", "YES", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
-        let device = XCUIDevice.shared
-        let previous = device.appearance
-        defer { device.appearance = previous }
-        device.appearance = .light
+        let defaults = ["-completedWelcome", "YES", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        app.launchArguments = defaults + ["-appearance", "Light"]
         app.launch()
         let tabs = app.tabBars.buttons
         XCTAssertTrue(tabs["Home"].waitForExistence(timeout: 30))
         try app.performAccessibilityAudit(for: [.sufficientElementDescription])
         XCTAssertTrue(app.descendants(matching: .any)["setup.light"].firstMatch.waitForExistence(timeout: 10))
         app.terminate()
-        device.appearance = .dark
+        app.launchArguments = defaults + ["-appearance", "Dark"]
         app.launch()
         XCTAssertTrue(app.navigationBars["ClearInbox"].waitForExistence(timeout: 10))
         try app.performAccessibilityAudit(for: [.sufficientElementDescription])
