@@ -1,0 +1,46 @@
+name: iOS CI
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  simulator:
+    runs-on: macos-26
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Generate Xcode project
+        run: bash Scripts/generate.sh
+      - name: Compile unsigned app and embedded extension
+        run: |
+          xcodebuild -project ClearInbox.xcodeproj -scheme ClearInbox -configuration Debug \
+            -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO build
+      - name: Run hosted XCTest on an available iPhone
+        run: |
+          set -euo pipefail
+          device=$(xcrun simctl list devices available -j | python3 -c '
+          import json, sys
+          devices = json.load(sys.stdin)["devices"]
+          print(next(d["udid"] for key, group in sorted(devices.items(), reverse=True)
+                     if "iOS-" in key for d in group if d["name"].startswith("iPhone")))')
+          xcodebuild test -project ClearInbox.xcodeproj -scheme ClearInbox \
+            -destination "platform=iOS Simulator,id=$device" \
+            -resultBundlePath "$RUNNER_TEMP/Tests.xcresult" CODE_SIGNING_ALLOWED=NO
+      - name: Collect toolchain and test counts
+        if: always()
+        run: |
+          {
+            xcodebuild -version
+            xcodegen --version || true
+            if [[ -d "$RUNNER_TEMP/Tests.xcresult" ]]; then
+              xcrun xcresulttool get test-results summary --path "$RUNNER_TEMP/Tests.xcresult" |
+                jq '{result,totalTestCount,passedTests,failedTests,skippedTests}' || echo "Summary unavailable"
+            fi
+          } | tee "$RUNNER_TEMP/diagnostics.txt" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        if: always()
+        with:
+          name: simulator-diagnostics
+          path: ${{ runner.temp }}/diagnostics.txt
+          retention-days: 7

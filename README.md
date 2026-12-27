@@ -13,10 +13,10 @@ git init -b main
 git add .
 git commit -m "Add ClearInbox iOS prototype"
 gh repo create ClearInbox --public --source=. --remote=origin --push
-gh run list --workflow ios.yml
+gh run list --workflow ios-ci.yml
 ```
 
-For an existing empty repository, replace the creation command with `git remote add origin https://github.com/OWNER/ClearInbox.git` then `git push -u origin main`. Check Actions → iOS for logs and the XCTest result bundle. Subsequent pushes and pull requests trigger the same job. The standard macOS runner installs XcodeGen and runs simulator tests. This produces no installable phone build.
+For an existing empty repository, replace the creation command with `git remote add origin https://github.com/OWNER/ClearInbox.git` then `git push -u origin main`. Check Actions → iOS CI for logs and the XCTest result bundle. Subsequent pushes and pull requests trigger the same job. The standard macOS runner installs XcodeGen and runs simulator tests. This produces no installable phone build.
 
 ## Try it
 
