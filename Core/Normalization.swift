@@ -55,19 +55,4 @@ enum Normalize {
               name.allSatisfy({ $0.isLetter || $0.isNumber || " ._-".contains($0) }) else { return "" }
         return name
     }
-
-    static func suspiciousURL(_ text: String) -> Bool {
-        for token in text.split(whereSeparator: { $0.isWhitespace }) {
-            let value = String(token.prefix(2048)).trimmingCharacters(in: CharacterSet(charactersIn: "([<,>)]"))
-            guard value.hasPrefix("https://") || value.hasPrefix("http://") || value.hasPrefix("www."),
-                  let parts = URLComponents(string: value.hasPrefix("www.") ? "https://" + value : value),
-                  let host = parts.host?.lowercased(), !host.isEmpty else { continue }
-            let labels = host.split(separator: ".")
-            if parts.user != nil || parts.scheme == "http" || host.contains(":") ||
-                labels.contains(where: { $0.hasPrefix("xn--") }) ||
-                (labels.count == 4 && labels.allSatisfy({ UInt8($0) != nil })) ||
-                ["bit.ly", "tinyurl.com", "t.co"].contains(host) { return true }
-        }
-        return false
-    }
 }

@@ -48,6 +48,7 @@ struct Analyze: View {
                         Notice(symbol: result.junk ? "exclamationmark.triangle.fill" : "info.circle",
                                title: result.category.rawValue,
                                detail: result.explanation, color: result.junk ? .orange : .teal)
+                        if let assessment = result.phishing { PhishingDetails(assessment: assessment) }
                         Text("Checks can miss scams. Verify requests through a known channel.")
                             .font(.footnote).foregroundStyle(.secondary)
                         if !Normalize.sender(sender).isEmpty {

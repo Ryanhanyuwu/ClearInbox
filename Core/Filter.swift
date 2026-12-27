@@ -70,6 +70,7 @@ struct Decision {
     let category: MessageCategory
     var junk: Bool { category == .junk }
     let explanation: String
+    var phishing: PhishingAssessment?
 }
 
 enum Filter {
@@ -94,13 +95,14 @@ enum Filter {
         guard !text.isEmpty else {
             return Report(decision: Decision(category: .uncertain, explanation: "No message text available."))
         }
-        let signals = extract(text)
+        let assessment = Phishing.assess(text)
+        let signals = extract(text, assessment)
         // Category conditions see the unmodified baseline, never another rule's output.
-        let baseline = classify(text, signals, sensitivity: 1)
-        let facts = Facts(sender: id, text: text, category: baseline.category, signals: signals.inputs)
+        let baseline = classify(text, signals, assessment, sensitivity: 1)
+        let facts = Facts(sender: id, text: text, category: baseline.category, signals: signals.inputs, assessment: assessment)
         let matches = policy.ordered.filter { $0.matches(facts) }
         func result(_ category: MessageCategory, _ why: String) -> Report {
-            Report(decision: Decision(category: category, explanation: why), matches: matches, facts: facts)
+            Report(decision: Decision(category: category, explanation: why, phishing: assessment), matches: matches, facts: facts)
         }
         if !id.isEmpty {
             let listed = policy.rules.filter { $0.kind != .phrase && Normalize.sender($0.value) == id }
@@ -118,31 +120,32 @@ enum Filter {
         if (policy.flagPromotions ?? (policy.sensitivity == 2)) && signals.inputs["promotion"] == 1 {
             return result(.junk, "Promotion rule")
         }
-        let decision = policy.sensitivity == 1 ? baseline : classify(text, signals, sensitivity: policy.sensitivity)
+        let decision = policy.sensitivity == 1 ? baseline : classify(text, signals, assessment, sensitivity: policy.sensitivity)
         return result(decision.category, decision.explanation)
     }
 
     private typealias Signals = (inputs: [String: Double], reasons: [String])
 
-    private static func extract(_ text: String) -> Signals {
+    private static func extract(_ text: String, _ assessment: PhishingAssessment) -> Signals {
+        let promotions = ["% off", "sale ends", "shop now", "discount", "promo code", "limited time offer"]
+        let flags = assessment.indicators
         let signals = [
-            ("link", "Web link", ["http://", "https://", "www."]),
-            ("urgent", "Urgency", ["urgent", "act now", "immediately", "suspended"]),
-            ("credentials", "Account access", ["password", "verify your", "sign in", "login"]),
-            ("prize", "Reward offer", ["claim your reward", "winner", "prize", "you won", "you have won", "lottery"]),
-            ("promotion", "Promotion", ["% off", "sale ends", "shop now", "discount", "promo code", "limited time offer"])
+            ("link", "Web link", assessment.hasLink),
+            ("urgent", "Urgency", flags.contains(.urgent)),
+            ("credentials", "Account access", flags.contains(.credentials)),
+            ("prize", "Reward offer", flags.contains(.prize)),
+            ("promotion", "Promotion", promotions.contains { text.contains($0) })
         ]
         var inputs = [String: Double]()
         var reasons = [String]()
-        for (key, reason, words) in signals {
-            let found = words.contains { text.contains($0) }
+        for (key, reason, found) in signals {
             inputs[key] = found ? 1 : 0
             if found { reasons.append(reason) }
         }
         return (inputs, reasons)
     }
 
-    private static func classify(_ text: String, _ signals: Signals, sensitivity: Int) -> Decision {
+    private static func classify(_ text: String, _ signals: Signals, _ assessment: PhishingAssessment, sensitivity: Int) -> Decision {
         let (inputs, reasons) = signals
         let link = inputs["link"] == 1
         let reward = inputs["prize"] == 1
@@ -152,11 +155,8 @@ enum Filter {
         func contains(_ words: [String]) -> Bool {
             words.contains { text.contains($0) }
         }
-        if link && (inputs["credentials"] == 1 || contains(["confirm your account", "update payment", "pay a fee"])) {
-            return Decision(category: .junk, explanation: "Possible phishing • Link with an account or payment request")
-        }
-        if reward && (link || urgent || contains(["claim now", "claim your prize", "claim your reward", "reply win"])) {
-            return Decision(category: .junk, explanation: "Suspicious reward request • " + evidence)
+        if assessment.recommendation == .junk {
+            return Decision(category: .junk, explanation: "Multiple phishing indicators. Verify independently.")
         }
         if !link && !offer && !reward {
             let code = contains(["verification code", "security code", "one-time code", "one time password", " otp ", "otp:", "otp is", "login code"])
@@ -167,7 +167,7 @@ enum Filter {
         }
 
         // The model supplements rules only when several risk signals agree.
-        if reasons.count >= 2 && (urgent || reward || inputs["credentials"] == 1) {
+        if reasons.count >= 2 && (urgent || reward || inputs["credentials"] == 1) && !(assessment.suspiciousURL && !offer && !reward && inputs["credentials"] != 1) {
             let threshold = sensitivity == 0 ? 0.85 : sensitivity == 2 ? 0.45 : 0.60
             guard let features = try? MLDictionaryFeatureProvider(dictionary: inputs),
                   let model, let prediction = try? model.prediction(from: features),

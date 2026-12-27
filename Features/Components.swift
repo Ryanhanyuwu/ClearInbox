@@ -56,3 +56,28 @@ struct Working: View {
         ProgressView { Text(title) }.frame(maxWidth: .infinity).padding()
     }
 }
+
+struct PhishingDetails: View {
+    let assessment: PhishingAssessment
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Label("Phishing risk · \(assessment.level.rawValue) (\(assessment.score)/100)",
+                  systemImage: assessment.level == .high ? "exclamationmark.shield" : "shield")
+                .font(.headline)
+            Text("Before personal rules · " + assessment.recommendation.rawValue)
+                .font(.subheadline)
+            if assessment.indicators.isEmpty {
+                Text("No recognized warning signs.").font(.footnote)
+            }
+            ForEach(assessment.indicators, id: \.self) { indicator in
+                Text("• " + indicator.rawValue).font(.footnote)
+            }
+            if assessment.truncated {
+                Text("Some text or links exceeded the scan limit.").font(.footnote.bold())
+            }
+            Text("These signals don’t confirm fraud or prove safety. No links were opened.")
+                .font(.footnote).foregroundStyle(.secondary)
+        }.padding(.vertical, 5)
+    }
+}

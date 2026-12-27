@@ -17,3 +17,5 @@
 - Pause counting, check a message and verify totals stay unchanged. Reset counts and confirm rules remain. Activity should show no SMS history or sample email activity.
 
 - In Custom rules, preview an unsaved draft, save it, edit, reorder two conflicting actions, disable the first, restart and delete. Confirm preview matches Analyze without incrementing counts. Exercise a missing sender in the extension and signed-device policy sharing.
+
+- See [phishing checks](Phishing.md). Compare Analyze with rule previews for synthetic credential requests, short links, ordinary security advice and misleading subdomains. Check that trusted overrides preserve the displayed risk. Test offline on a signed phone and measure peak memory and latency with long inputs.

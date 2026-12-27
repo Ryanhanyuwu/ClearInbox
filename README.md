@@ -38,3 +38,5 @@ Home links to setup, rules and analysis. Setup confirmation is a personal remind
 See the [physical iPhone filtering guide](Documentation/iPhoneTesting.md) for activation, synthetic examples and recovery. [Apple’s IdentityLookup documentation](https://developer.apple.com/documentation/identitylookup/sms-and-mms-message-filtering) describes eligibility.
 
 [Custom rule editor, priority and preview](Documentation/Rules.md)
+
+[On-device phishing indicators, risk levels and limitations](Documentation/Phishing.md)

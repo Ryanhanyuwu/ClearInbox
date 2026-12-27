@@ -64,19 +64,14 @@ struct Facts {
     let phishing: Int
     var domain: String? { sender.contains("@") ? sender.components(separatedBy: "@").last : nil }
 
-    init(sender: String, text: String, category: MessageCategory, signals: [String: Double]) {
+    init(sender: String, text: String, category: MessageCategory, signals: [String: Double], assessment: PhishingAssessment) {
         self.sender = sender
         self.text = text
         self.category = category
         words = Set(Normalize.words(text))
-        suspicious = Normalize.suspiciousURL(text)
+        suspicious = assessment.suspiciousURL
         spam = Int((SpamEstimate.probability(signals) * 100).rounded())
-        let link = signals["link"] == 1
-        let credentials = signals["credentials"] == 1 || text.contains("confirm your account") ||
-            text.contains("update payment") || text.contains("pay a fee")
-        phishing = min(100, (suspicious ? 50 : link ? 20 : 0) +
-            (credentials ? 35 : 0) + (link && credentials ? 25 : 0) +
-            (signals["urgent"] == 1 ? 15 : 0))
+        phishing = assessment.score
     }
 }
 
