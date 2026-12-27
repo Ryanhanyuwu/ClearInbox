@@ -11,7 +11,12 @@ enum SMSFeatures {
         return Int(hash % UInt32(width - 4))
     }
 
-    static func indices(_ text: String) -> [Int] {
+    enum Family: String, CaseIterable {
+        case word = "Words", pair = "Word pairs", character = "Character sequences"
+        case url = "Web address markers", shared = "Shared hash buckets"
+    }
+
+    static func indices(_ text: String, family: Family? = nil) -> [Int] {
         let raw: [UInt8] = text.utf8.prefix(2048).map { (65...90).contains($0) ? $0 + 32 : $0 }
         var clean = [UInt8]()
         for byte in raw {
@@ -23,15 +28,17 @@ enum SMSFeatures {
         if clean.last == 32 { clean.removeLast() }
         var active = Set<Int>()
         let words = clean.split(separator: 32)
-        for word in words { active.insert(bucket(119, word)) }
-        for (first, second) in zip(words, words.dropFirst()) {
+        if family == nil || family == .word {
+            for word in words { active.insert(bucket(119, word)) }
+        }
+        for (first, second) in zip(words, words.dropFirst()) where family == nil || family == .pair {
             active.insert(bucket(98, clean[first.startIndex..<second.endIndex]))
         }
-        for n in [3, 4] where clean.count >= n {
+        for n in [3, 4] where clean.count >= n && (family == nil || family == .character) {
             for i in 0...(clean.count - n) { active.insert(bucket(99, clean[i..<(i+n)])) }
         }
         let ascii = String(decoding: raw, as: UTF8.self)
-        for (i, marker) in ["http://", "https://", "www.", ".com"].enumerated() where ascii.contains(marker) {
+        for (i, marker) in ["http://", "https://", "www.", ".com"].enumerated() where (family == nil || family == .url) && ascii.contains(marker) {
             active.insert(width - 4 + i)
         }
         return active.sorted()
@@ -55,19 +62,25 @@ enum SpamModel {
     static func predict(_ text: String, model: MLModel? = bundled) -> SpamPrediction? {
         guard let model else { return nil }
         let active = SMSFeatures.indices(text)
-        guard !active.isEmpty else { return nil }
+        guard !active.isEmpty,
+              let value = logit(model, indices: active, total: active.count) else { return nil }
+        return SpamPrediction(probability: 1 / (1 + exp(-value)))
+    }
+
+    static func logit(_ model: MLModel, indices: [Int], total: Int) -> Double? {
+        guard total > 0 else { return nil }
         do {
             let vector = try MLMultiArray(shape: [NSNumber(value: SMSFeatures.width)], dataType: .double)
             vector.withUnsafeMutableBufferPointer(ofType: Double.self) { buffer, _ in
                 buffer.initialize(repeating: 0)
-                let weight = 1 / sqrt(Double(active.count))
-                for index in active { buffer[index] = weight }
+                let weight = 1 / sqrt(Double(total))
+                for index in indices { buffer[index] = weight }
             }
             let input = try MLDictionaryFeatureProvider(dictionary: ["features": MLFeatureValue(multiArray: vector)])
             let result = try model.prediction(from: input)
             guard let output = result.featureValue(for: "logit"), output.type == .double,
                   output.doubleValue.isFinite else { return nil }
-            return SpamPrediction(probability: 1 / (1 + exp(-output.doubleValue)))
+            return output.doubleValue
         } catch { return nil }
     }
 }

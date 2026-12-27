@@ -40,3 +40,5 @@ See the [physical iPhone filtering guide](Documentation/iPhoneTesting.md) for ac
 [Custom rule editor, priority and preview](Documentation/Rules.md)
 
 [On-device phishing indicators, risk levels and limitations](Documentation/Phishing.md)
+
+[How to read an assessment and its technical details](Documentation/Explanations.md)

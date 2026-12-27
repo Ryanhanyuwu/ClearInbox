@@ -107,11 +107,15 @@ struct CustomRule: Codable, Equatable, Identifiable {
             conditions.allSatisfy { $0.key != nil }
     }
 
-    func matches(_ facts: Facts) -> Bool {
-        guard enabled && valid else { return false }
-        return combination == .all ? conditions.allSatisfy { $0.matches(facts) } :
-            conditions.contains { $0.matches(facts) }
+    func matchingConditions(_ facts: Facts) -> [Condition]? {
+        guard enabled && valid else { return nil }
+        switch combination {
+        case .all: return conditions.allSatisfy { $0.matches(facts) } ? conditions : nil
+        case .any: return conditions.first { $0.matches(facts) }.map { [$0] }
+        }
     }
+
+    func matches(_ facts: Facts) -> Bool { matchingConditions(facts) != nil }
 
     // A pair of AND groups cannot overlap when an exclusive field disagrees.
     private var alternatives: [[Condition]] {

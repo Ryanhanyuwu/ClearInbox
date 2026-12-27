@@ -71,7 +71,7 @@ extension Policy {
     }
 }
 
-enum MessageCategory: String, CaseIterable {
+enum MessageCategory: String, Codable, CaseIterable {
     case legitimate = "Legitimate"
     case junk = "Likely junk"
     case promotion = "Promotion"
@@ -79,21 +79,7 @@ enum MessageCategory: String, CaseIterable {
     case uncertain = "Uncertain"
 }
 
-struct Decision {
-    let category: MessageCategory
-    var junk: Bool { category == .junk }
-    let explanation: String
-    var phishing: PhishingAssessment?
-    var reason: ReasonCode = .uncertain
-    var prediction: SpamPrediction?
-}
-
 typealias Filter = ClassificationEngine
-
-enum ReasonCode: String {
-    case missingBody, trustedSender, blockedSender, customRule, phrase, promotionPreference
-    case phishing, transaction, modelSpam, modelBelowThreshold, inferenceUnavailable, promotion, personal, uncertain
-}
 
 enum ClassificationEngine {
     static func check(_ sender: String, _ body: String, _ policy: Policy) -> Decision {
@@ -109,13 +95,8 @@ enum ClassificationEngine {
         var confidence: Double? { decision.prediction?.confidence }
         var modelVersion: String { ModelDefaults.version }
         var finalDecision: MessageCategory { decision.category }
-        var reasonCodes: [ReasonCode] {
-            guard let probability = spamProbability else {
-                return decision.reason == .inferenceUnavailable ? [.inferenceUnavailable] : [decision.reason, .inferenceUnavailable]
-            }
-            let outcome: ReasonCode = probability >= threshold ? .modelSpam : .modelBelowThreshold
-            return decision.reason == outcome ? [outcome] : [decision.reason, outcome]
-        }
+        var reasonCodes: [ReasonCode] { decision.codes }
+        var listMatches: [Kind] = []
         var threshold = ModelDefaults.thresholds[1]
     }
 
@@ -124,7 +105,7 @@ enum ClassificationEngine {
         let id = Normalize.sender(sender)
         let text = Normalize.text(body)
         guard !text.isEmpty else {
-            return Report(decision: Decision(category: .uncertain, explanation: "No message text available.", reason: .missingBody), threshold: policy.cutoff)
+            return Report(decision: Decision(category: .uncertain, reason: .missingBody), threshold: policy.cutoff)
         }
         let prediction = SpamModel.predict(body, model: model)
         let assessment = Phishing.assess(text)
@@ -132,30 +113,55 @@ enum ClassificationEngine {
         // Category conditions see the unmodified baseline, never another rule's output.
         let baseline = classify(text, signals, assessment, prediction, cutoff: ModelDefaults.thresholds[1])
         let facts = Facts(sender: id, text: text, category: baseline.category, prediction: prediction, assessment: assessment)
-        let matches = policy.ordered.filter { $0.matches(facts) }
-        func result(_ category: MessageCategory, _ why: String, _ reason: ReasonCode) -> Report {
-            Report(decision: Decision(category: category, explanation: why, phishing: assessment,
-                                      reason: reason, prediction: prediction),
-                   matches: matches, facts: facts, threshold: policy.cutoff)
+        var matches = [CustomRule]()
+        var used = [Condition]()
+        for rule in policy.ordered {
+            guard let conditions = rule.matchingConditions(facts) else { continue }
+            if matches.isEmpty { used = conditions }
+            matches.append(rule)
         }
-        if !id.isEmpty {
-            let listed = policy.rules.filter { $0.kind != .phrase && Normalize.sender($0.value) == id }
-            if listed.contains(where: { $0.kind == .trust }) { return result(.legitimate, "Trusted sender", .trustedSender) }
-            if listed.contains(where: { $0.kind == .block }) { return result(.junk, "Blocked sender", .blockedSender) }
+        let listed = policy.rules.filter {
+            !$0.value.isEmpty && $0.kind != .phrase && !id.isEmpty && Normalize.sender($0.value) == id
         }
-        if let winner = matches.first {
-            return result(winner.action.category, winner.name + " • " + winner.action.rawValue, .customRule)
-        }
-        if policy.rules.contains(where: {
+        let phrase = policy.rules.contains {
             guard $0.kind == .phrase else { return false }
-            let phrase = Normalize.text($0.value)
-            return !phrase.isEmpty && text.contains(phrase)
-        }) { return result(.junk, "Matched a phrase you flagged.", .phrase) }
+            let value = Normalize.text($0.value)
+            return !value.isEmpty && text.contains(value)
+        }
+        var lists = Kind.allCases.filter { kind in listed.contains { $0.kind == kind } }
+        if phrase { lists.append(.phrase) }
+
+        func result(_ choice: Decision) -> Report {
+            var decision = choice
+            decision.phishing = assessment
+            decision.prediction = prediction
+            return Report(decision: decision, matches: matches, facts: facts,
+                          listMatches: lists, threshold: policy.cutoff)
+        }
+        if lists.contains(.trust) { return result(Decision(category: .legitimate, reason: .trustedSender)) }
+        if lists.contains(.block) { return result(Decision(category: .junk, reason: .blockedSender)) }
+        if let winner = matches.first {
+            var codes = [ReasonCode]()
+            for condition in used {
+                switch condition.field {
+                case .spam: codes.append(.spamCondition)
+                case .phishing: codes.append(.riskCondition)
+                case .url: codes.append(.urlCondition)
+                case .category: codes += [.categoryCondition] + baseline.codes
+                default: break
+                }
+            }
+            var seen = Set<ReasonCode>()
+            return result(Decision(category: winner.action.category, reason: .customRule,
+                                   ruleID: winner.id, conditionIDs: used.map(\.id),
+                                   supporting: codes.filter { seen.insert($0).inserted }))
+        }
+        if phrase { return result(Decision(category: .junk, reason: .phrase)) }
         if (policy.flagPromotions ?? (policy.sensitivity == 2)) && signals.inputs["promotion"] == 1 {
-            return result(.junk, "Promotion rule", .promotionPreference)
+            return result(Decision(category: .junk, reason: .promotionPreference))
         }
         let decision = policy.cutoff == ModelDefaults.thresholds[1] ? baseline : classify(text, signals, assessment, prediction, cutoff: policy.cutoff)
-        return result(decision.category, decision.explanation, decision.reason)
+        return result(decision)
     }
 
     private typealias Signals = (inputs: [String: Double], reasons: [String])
@@ -184,32 +190,26 @@ enum ClassificationEngine {
         let link = inputs["link"] == 1
         let reward = inputs["prize"] == 1
         let offer = inputs["promotion"] == 1
-        let evidence = reasons.joined(separator: " · ")
         func contains(_ words: [String]) -> Bool {
             words.contains { text.contains($0) }
         }
         if assessment.recommendation == .junk {
-            return Decision(category: .junk, explanation: "Multiple phishing indicators. Verify independently.", reason: .phishing)
+            return Decision(category: .junk, reason: .phishing)
         }
         if !link && !offer && !reward {
             let code = contains(["verification code", "security code", "one-time code", "one time password", " otp ", "otp:", "otp is", "login code"])
                 && text.range(of: #"(?:^|[^0-9])[0-9]{4,8}(?:[^0-9]|$)"#, options: .regularExpression) != nil
-            if code || contains(["appointment reminder", "your appointment", "appointment confirmed", "your order has shipped", "payment received"]) {
-                return Decision(category: .transaction, explanation: code ? "Verification code" : "Appointment, payment or order update", reason: .transaction)
+            if code { return Decision(category: .transaction, reason: .verificationCode) }
+            if contains(["appointment reminder", "your appointment", "appointment confirmed", "your order has shipped", "payment received"]) {
+                return Decision(category: .transaction, reason: .transaction)
             }
         }
-
-        if let prediction, prediction.probability >= cutoff {
-            return Decision(category: .junk, explanation: "Spam estimate reached your filtering threshold.", reason: .modelSpam)
-        }
-        guard prediction != nil else {
-            return Decision(category: .uncertain, explanation: "No spam estimate. Conservative rules only.", reason: .inferenceUnavailable)
-        }
-        if offer { return Decision(category: .promotion, explanation: evidence, reason: .promotion) }
+        guard let prediction else { return Decision(category: .uncertain, reason: .inferenceUnavailable) }
+        if prediction.probability >= cutoff { return Decision(category: .junk, reason: .modelSpam) }
+        if offer { return Decision(category: .promotion, reason: .promotion, supporting: [.modelBelowThreshold]) }
         if reasons.isEmpty && contains(["see you", "lunch", "on my way", "are you free", "dinner", "how are you"]) {
-            return Decision(category: .legitimate, explanation: "Conversational wording with no recognized warnings.", reason: .personal)
+            return Decision(category: .legitimate, reason: .personal, supporting: [.modelBelowThreshold])
         }
-        return Decision(category: .uncertain, explanation: reasons.isEmpty ?
-            "No clear match. Normal delivery." : "Insufficient evidence • " + evidence)
+        return Decision(category: .uncertain, reason: .uncertain, supporting: [.modelBelowThreshold])
     }
 }

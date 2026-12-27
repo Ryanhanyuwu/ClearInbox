@@ -21,3 +21,5 @@
 - See [phishing checks](Phishing.md). Compare Analyze with rule previews for synthetic credential requests, short links, ordinary security advice and misleading subdomains. Check that trusted overrides preserve the displayed risk. Test offline on a signed phone and measure peak memory and latency with long inputs.
 
 - Run MLTraining/test_pipeline.py and reproduce the model using the [training instructions](../MLTraining/README.md). ModelTests validates active feature buckets, Core ML probabilities, missing inference, sensitivity cutoffs and manual overrides on synthetic fixtures.
+
+- Run ExplanationTests for precedence, short-circuit evidence, fallback reasons, privacy projection and reconstructed feature effects. In Analyze and rule previews compare an overridden spam decision with a rule-driven one. Expand technical details, edit text, clear the view and check that no previous explanation remains.

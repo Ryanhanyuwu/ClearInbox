@@ -7,3 +7,5 @@ Both targets compile Core and package Risk.mlmodel. The extension reads policy p
 See [rule precedence and normalization](Rules.md). The engine computes the balanced category as immutable input to custom conditions. The shared [ClassificationEngine](../MLTraining/README.md) runs the calibrated Core ML model once per check and shares its probability with the rule engine and manual analysis. The extension reads the same validated thresholds.
 
 No credentials, backend or provider SDKs are required. Future providers must isolate OAuth tokens in Keychain and never receive SMS content.
+
+See [decision evidence and provider record boundaries](Explanations.md).

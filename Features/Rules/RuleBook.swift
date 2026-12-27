@@ -172,18 +172,8 @@ struct RulePreview: View {
             .autocorrectionDisabled().textInputAutocapitalization(.never).privacySensitive()
             if let report, let facts = report.facts {
                 Section("Final result") {
-                    Text(report.decision.category.rawValue).font(.headline)
-                    Text(report.decision.explanation)
+                    AnalysisResult(report: report, message: message)
                     LabeledContent("Base category", value: facts.category.rawValue)
-                    LabeledContent("Estimated spam", value: facts.spam.map { "\($0)%" } ?? "Unavailable")
-                    if let risk = report.decision.phishing { PhishingDetails(assessment: risk) }
-                    Text("Model probability estimate and heuristic risk. Neither verifies safety.").font(.footnote)
-                }
-                Section("Matching custom rules in order") {
-                    if report.matches.isEmpty { Text("No enabled rules matched.") }
-                    ForEach(report.matches) { match in
-                        LabeledContent(match.name, value: match.action.rawValue)
-                    }
                     if Set(report.matches.map { $0.action.category }).count > 1 {
                         Label("Conflicting actions matched. Check priority.", systemImage: "exclamationmark.triangle")
                     }

@@ -65,13 +65,13 @@ struct PhishingDetails: View {
             Label("Phishing risk · \(assessment.level.rawValue) (\(assessment.score)/100)",
                   systemImage: assessment.level == .high ? "exclamationmark.shield" : "shield")
                 .font(.headline)
-            Text("Before personal rules · " + assessment.recommendation.rawValue)
+            Text("Risk guidance · " + assessment.recommendation.rawValue)
                 .font(.subheadline)
             if assessment.indicators.isEmpty {
                 Text("No recognized warning signs.").font(.footnote)
             }
             ForEach(assessment.indicators, id: \.self) { indicator in
-                Text("• " + indicator.rawValue).font(.footnote)
+                Text("• " + indicator.explanation).font(.footnote)
             }
             if assessment.truncated {
                 Text("Some text or links exceeded the scan limit.").font(.footnote.bold())

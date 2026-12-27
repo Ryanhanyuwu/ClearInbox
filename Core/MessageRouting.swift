@@ -11,16 +11,23 @@ enum MessageRouting {
         }
     }
 
-    // Unlike manual analysis, incoming queries require both fields.
+    static func incoming(sender: String?, body: String?, policy: Policy,
+                         classify: (String, String, Policy) throws -> Decision = Filter.check) -> Decision {
+        guard let sender, !sender.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+            return Decision(category: .uncertain, reason: .missingSender)
+        }
+        guard let body, !body.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+            return Decision(category: .uncertain, reason: .missingBody)
+        }
+        do { return try classify(sender, body, policy) }
+        catch { return Decision(category: .uncertain, reason: .classificationFailed) }
+    }
+
     static func response(sender: String?, body: String?, policy: Policy,
                          classify: (String, String, Policy) throws -> Decision = Filter.check)
         -> ILMessageFilterQueryResponse {
         let response = ILMessageFilterQueryResponse()
-        response.action = .allow
-        guard let sender, !sender.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
-              let body, !body.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
-              let decision = try? classify(sender, body, policy) else { return response }
-        response.action = action(for: decision.category)
+        response.action = action(for: incoming(sender: sender, body: body, policy: policy, classify: classify).category)
         return response
     }
 }

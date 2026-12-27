@@ -1,24 +1,47 @@
 import Foundation
 
-enum PhishingIndicator: String, CaseIterable {
-    case userinfo = "Text before @ can disguise the destination host."
-    case misleadingHost = "A brand appears in a hostname outside its listed domain."
-    case lookalike = "A hostname resembles a familiar brand with different characters."
-    case brandMismatch = "The named organization and the link domain may not match."
-    case international = "An internationalized domain may use unfamiliar characters."
-    case obfuscated = "The link contains disguised separators, encoding or hidden characters."
-    case shortened = "A short link conceals its final destination."
-    case numericHost = "The link uses a numeric address."
-    case insecure = "The link uses unencrypted HTTP."
-    case credentials = "The wording requests account access or sensitive details."
-    case urgent = "The message pressures you to act quickly."
-    case payment = "The message asks for money or payment details."
-    case delivery = "A delivery issue is paired with a link or request for money."
-    case bank = "A banking alert asks you to take action."
-    case government = "A government or tax claim asks you to take action."
-    case prize = "A prize or lottery claim invites a response."
-    case winnings = "The message claims a win or lottery award."
-    case link = "A link accompanies the request."
+enum PhishingIndicator: String, CaseIterable, Codable {
+    case userinfo
+    case misleadingHost
+    case lookalike
+    case brandMismatch
+    case international
+    case obfuscated
+    case shortened
+    case numericHost
+    case insecure
+    case credentials
+    case urgent
+    case payment
+    case delivery
+    case bank
+    case government
+    case prize
+    case winnings
+    case link
+
+    var explanation: String {
+        switch self {
+        case .userinfo: return "Text before @ can disguise the destination host."
+        case .misleadingHost: return "A brand appears in a hostname outside its listed domain."
+        case .lookalike: return "A hostname resembles a familiar brand with different characters."
+        case .brandMismatch: return "The named organization and the link domain may not match."
+        case .international: return "An internationalized domain may use unfamiliar characters."
+        case .obfuscated: return "The link contains disguised separators, encoding or hidden characters."
+        case .shortened: return "A short link conceals its final destination."
+        case .numericHost: return "The link uses a numeric address."
+        case .insecure: return "The link uses unencrypted HTTP."
+        case .credentials: return "The wording requests account access or sensitive details."
+        case .urgent: return "The message pressures you to act quickly."
+        case .payment: return "The message asks for money or payment details."
+        case .delivery: return "A delivery issue is paired with a link or request for money."
+        case .bank: return "A banking alert asks you to take action."
+        case .government: return "A government or tax claim asks you to take action."
+        case .prize: return "A prize or lottery claim invites a response."
+        case .winnings: return "The message claims a win or lottery award."
+        case .link: return "A link accompanies the request."
+        }
+    }
 }
 
 struct PhishingAssessment {
