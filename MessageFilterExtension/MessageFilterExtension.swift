@@ -4,7 +4,7 @@ final class MessageFilterExtension: ILMessageFilterExtension, ILMessageFilterQue
     func handle(_ queryRequest: ILMessageFilterQueryRequest,
                 context: ILMessageFilterExtensionContext,
                 completion: @escaping (ILMessageFilterQueryResponse) -> Void) {
-        completion(MessageRouting.response(sender: queryRequest.sender,
+        completion(AppleMessagesAdapter.response(sender: queryRequest.sender,
                                            body: queryRequest.messageBody,
                                            policy: Policy.read()))
     }

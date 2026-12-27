@@ -12,16 +12,16 @@ struct Home: View {
                     NavigationLink {
                         SetupGuide()
                     } label: {
-                        Notice(symbol: confirmed ? "checkmark.shield" : "shield",
-                               title: confirmed ? "Setup confirmed by you" : "Check SMS filtering",
-                               detail: confirmed ? "Verify active filtering in iPhone Settings." : "Select ClearInbox in iPhone Settings to screen eligible texts.",
+                        Notice(symbol: "shield",
+                               title: confirmed ? "Setup recorded by you" : "Check SMS and MMS setup",
+                               detail: confirmed ? "Activation is unverified. Check your selection in iPhone Settings." : "Check iPhone Settings for eligible texts. Activation is unverified.",
                                color: confirmed ? .teal : .blue)
                     }
                 }
                 Section {
                     PrimaryAction(title: "Analyze a message", symbol: "magnifyingglass") { tab = .analyze }
                 }.listRowInsets(EdgeInsets()).listRowBackground(Color.clear)
-                Section("Filtering") {
+                Section {
                     Button { tab = .rules } label: {
                         LabeledContent {
                             Text(policy.sensitivityName)
@@ -30,14 +30,11 @@ struct Home: View {
                     Button { tab = .rules } label: {
                         Label("Manage rules", systemImage: "slider.horizontal.3")
                     }
+                    LabeledContent("Personalization", value: policy.personalization.enabled ? "On" : "Off")
+                } header: { Text("Filtering") } footer: {
+                    Text("Base spam threshold · " + policy.cutoff.formatted(.percent) + ". " + policy.preset.guidance)
                 }
-                Section("Services") {
-                    Label("SMS & MMS · Unknown senders", systemImage: "message")
-                    NavigationLink { Integrations() } label: {
-                        Notice(symbol: "envelope", title: "Gmail and Outlook",
-                               detail: "Email connections are unavailable in this version.", color: .secondary)
-                    }
-                }
+                Section("Integrations") { IntegrationLinks() }
             }.navigationTitle("ClearInbox")
         }
     }

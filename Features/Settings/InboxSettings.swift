@@ -1,21 +1,6 @@
 import SwiftUI
 import SwiftData
 
-struct Integrations: View {
-    var body: some View {
-        List {
-            NavigationLink { SetupGuide() } label: {
-                Label("SMS & MMS setup", systemImage: "message")
-            }
-            Section("Unavailable in this version") {
-                ForEach(["Gmail", "Outlook"], id: \.self) { name in
-                    Notice(symbol: "envelope", title: name, detail: "No email access.", color: .secondary)
-                }
-            }
-        }.navigationTitle("Services")
-    }
-}
-
 struct InboxSettings: View {
     @Binding var profile: Personalization
     @AppStorage("countChecks") private var counting = true
@@ -30,7 +15,7 @@ struct InboxSettings: View {
             Form {
                 Section("Connections") {
                     NavigationLink { Integrations() } label: {
-                        Label("Communication services", systemImage: "antenna.radiowaves.left.and.right")
+                        Label("Integrations", systemImage: "antenna.radiowaves.left.and.right")
                     }
                 }
                 Section {
@@ -38,7 +23,7 @@ struct InboxSettings: View {
                     Toggle("Count manual checks", isOn: $counting)
                     Toggle("Clear Analyze in background", isOn: $clear)
                 } header: { Text("Privacy") } footer: {
-                    Text("Checks happen on this device. Only totals are counted. Senders and phrases you add to Rules are stored separately.")
+                    Text("Checks happen on this device. Manual counts exclude message text. Rules and optional personalization feedback are saved separately on this device.")
                 }
                 Section {
                     Button("Reset manual counts", role: .destructive) { resetting = true }
@@ -46,7 +31,12 @@ struct InboxSettings: View {
                 } header: { Text("Data management") } footer: {
                     Text("To remove a saved rule, swipe left on it in Rules.")
                 }
-                Section("Model") {
+                Section("Application information") {
+                    LabeledContent("App", value: "ClearInbox")
+                    if let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String,
+                       let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String {
+                        LabeledContent("Version", value: version + " (" + build + ")")
+                    }
                     DisclosureGroup("Spam detection · " + ModelDefaults.version) {
                         Text("Checks run on this device. The model was trained on normalized, deduplicated public English SMS. Your messages never train this model. Newer scams and other languages may be missed.")
                         Text("SMS Spam Collection, T. Almeida and J. Hidalgo (2011), UCI Machine Learning Repository. Features were transformed to train a calibrated classifier.")
@@ -54,7 +44,7 @@ struct InboxSettings: View {
                         Link("CC BY 4.0 license", destination: URL(string: "https://creativecommons.org/licenses/by/4.0/")!)
                     }
                 }
-                Section("Help") {
+                Section("Support") {
                     NavigationLink { SetupGuide() } label: {
                         Label("Setup and recovery", systemImage: "questionmark.circle")
                     }

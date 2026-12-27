@@ -22,9 +22,9 @@ struct Policy: Codable, Equatable {
         if let values = customThresholds, Self.validThresholds(values) { return values }
         return ModelDefaults.thresholds
     }
-    var cutoff: Double { thresholds[(0...2).contains(sensitivity) ? sensitivity : 1] }
+    var cutoff: Double { thresholds[preset.rawValue] }
     var sensitivityName: String {
-        sensitivity == 0 ? "Conservative" : sensitivity == 2 ? "Aggressive" : "Balanced"
+        preset.name
     }
     var custom: [CustomRule]?
     var rules: [Rule] = []
@@ -180,7 +180,7 @@ enum ClassificationEngine {
             }
             cutoff = profile.cutoff(policy.cutoff, sender: id, topic: topic)
         }
-        if (policy.flagPromotions ?? (policy.sensitivity == 2)) && signals.inputs["promotion"] == 1 {
+        if policy.flagsOffers && signals.inputs["promotion"] == 1 {
             return result(Decision(category: .junk, reason: .promotionPreference))
         }
         var decision = cutoff == ModelDefaults.thresholds[1] ? baseline : classify(text, signals, assessment, prediction, cutoff: cutoff)

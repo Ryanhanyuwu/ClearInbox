@@ -46,3 +46,7 @@ See the [physical iPhone filtering guide](Documentation/iPhoneTesting.md) for ac
 ## Local personalization
 
 Open Rules → Personalization to opt in. Choose Keep, Filter or Automatic for each of eight topics. Analyze accepts manual feedback after a check. [How personalization works](Documentation/Personalization.md)
+
+## Integrations and presets
+
+Open Settings → Integrations for setup, privacy and limitations. Apple Messages filtering requires selection in iPhone Settings. Recording that step is optional and cannot verify activation. Gmail and Outlook are coming soon. Rules → Sensitivity selects Conservative, Balanced or Aggressive. The default base thresholds are 95%, 80% and 50%. Aggressive flags recognized offers by default. Custom thresholds and promotion overrides survive preset changes.

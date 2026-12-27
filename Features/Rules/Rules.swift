@@ -25,15 +25,15 @@ struct Rules: View {
         NavigationStack {
             Form {
                 Section {
-                    Picker("Sensitivity", selection: $policy.sensitivity) {
-                        Text("Conservative").tag(0)
-                        Text("Balanced").tag(1)
-                        Text("Aggressive").tag(2)
+                    Picker("Sensitivity", selection: $policy.preset) {
+                        ForEach(FilteringPreset.allCases, id: \.self) { preset in
+                            Text(preset.name).tag(preset)
+                        }
                     }
-                    LabeledContent("Spam threshold", value: policy.cutoff.formatted(.percent))
+                    LabeledContent("Base spam threshold", value: policy.cutoff.formatted(.percent))
                     NavigationLink("Adjust thresholds") { ThresholdEditor(policy: $policy) }
                 } header: { Text("Sensitivity") } footer: {
-                    Text("Conservative flags fewer texts. Aggressive catches more potential junk and may flag legitimate messages.")
+                    Text(policy.preset.guidance + (policy.flagsOffers ? " Recognized promotions are flagged by default." : " Promotions use risk checks by default."))
                 }
                 Section {
                     NavigationLink {
@@ -53,7 +53,7 @@ struct Rules: View {
                     Text("Trusted and blocked senders come first, then custom rules in order, then saved phrases.")
                 }
                 Section {
-                    NavigationLink("Personalization") { PersonalizationSettings(profile: $policy.personalization) }
+                    NavigationLink("Category preferences") { PersonalizationSettings(profile: $policy.personalization) }
                     Picker("Promotions", selection: $policy.flagPromotions) {
                         Text("Follow sensitivity").tag(nil as Bool?)
                         Text("Always flag").tag(Optional(true))
@@ -118,7 +118,7 @@ private struct ThresholdEditor: View {
     @State private var percentages = ModelDefaults.thresholds.map { Int(($0 * 100).rounded()) }
     private var values: [Double] { percentages.map { Double($0) / 100 } }
     @Environment(\.dismiss) private var dismiss
-    private let names = ["Conservative", "Balanced", "Aggressive"]
+    private let names = FilteringPreset.allCases.map(\.name)
 
     var body: some View {
         Form {

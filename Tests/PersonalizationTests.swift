@@ -16,8 +16,8 @@ final class PersonalizationTests: XCTestCase {
         XCTAssertEqual(a.reasonCodes, [.wanted])
         XCTAssertEqual(b.reasonCodes, [.unwanted])
         XCTAssertEqual(a.spamProbability, b.spamProbability)
-        XCTAssertEqual(MessageRouting.action(for: a.finalDecision), .allow)
-        XCTAssertEqual(MessageRouting.action(for: b.finalDecision), .junk)
+        XCTAssertEqual(AppleMessagesAdapter.action(for: a.finalDecision), .allow)
+        XCTAssertEqual(AppleMessagesAdapter.action(for: b.finalDecision), .junk)
         XCTAssertTrue(first.personalization.votes.isEmpty)
     }
 

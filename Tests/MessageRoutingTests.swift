@@ -6,7 +6,7 @@ final class MessageRoutingTests: XCTestCase {
     private func check(_ text: String, _ expected: MessageCategory, _ action: ILMessageFilterAction,
                        file: StaticString = #filePath, line: UInt = #line) {
         XCTAssertEqual(Filter.check("sender", text, Policy()).category, expected, file: file, line: line)
-        let response = MessageRouting.response(sender: "sender", body: text, policy: Policy())
+        let response = AppleMessagesAdapter.response(sender: "sender", body: text, policy: Policy())
         XCTAssertEqual(response.action, action, file: file, line: line)
     }
 
@@ -41,19 +41,19 @@ final class MessageRoutingTests: XCTestCase {
 
     func testMissingSender() {
         for sender: String? in [nil, "", "  "] {
-            XCTAssertEqual(MessageRouting.response(sender: sender, body: "Claim your prize", policy: Policy()).action, .allow)
+            XCTAssertEqual(AppleMessagesAdapter.response(sender: sender, body: "Claim your prize", policy: Policy()).action, .allow)
         }
     }
 
     func testMissingBody() {
         for body: String? in [nil, "", " \n"] {
-            XCTAssertEqual(MessageRouting.response(sender: "sender", body: body, policy: Policy()).action, .allow)
+            XCTAssertEqual(AppleMessagesAdapter.response(sender: "sender", body: body, policy: Policy()).action, .allow)
         }
     }
 
     func testClassificationFailure() {
         enum Failure: Error { case unavailable }
-        let response = MessageRouting.response(sender: "sender", body: "Test", policy: Policy()) { _, _, _ in
+        let response = AppleMessagesAdapter.response(sender: "sender", body: "Test", policy: Policy()) { _, _, _ in
             throw Failure.unavailable
         }
         XCTAssertEqual(response.action, .allow)

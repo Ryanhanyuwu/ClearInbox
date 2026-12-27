@@ -30,16 +30,16 @@ struct SetupGuide: View {
                        detail: "Installation alone leaves filtering off. Open Settings → Apps → Messages (Settings → Messages on iOS 17). Enable Screen Unknown Senders or Filter Unknown Senders, then select ClearInbox under Text Message Filter or Unknown & Spam. Confirm the iOS prompt if shown.")
                 Notice(symbol: "tray.full", title: "Where texts go", detail: "Messages may sort eligible texts into Junk, Promotions or Transactions. Uncertain texts follow normal delivery, which may include Unknown Senders.")
                 Recovery()
-                if !welcome {
+                Group {
                     Toggle("I selected ClearInbox in Settings", isOn: $confirmed)
-                    Text("This reminder records your confirmation only. It doesn’t change or verify iPhone settings.")
+                    Text("Optional reminder only. ClearInbox cannot verify activation. You can skip setup and use Analyze now, then return through Settings → Integrations.")
                         .font(.footnote).foregroundStyle(.secondary)
                 }
             }.padding(24)
         }
         .safeAreaInset(edge: .bottom) {
             if welcome {
-                PrimaryAction(title: "Continue", symbol: "arrow.right") { welcomed = true }
+                PrimaryAction(title: "Continue to Home", symbol: "arrow.right") { welcomed = true }
                     .padding().background(.regularMaterial)
             }
         }

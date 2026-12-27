@@ -139,7 +139,7 @@ final class RuleEngineTests: XCTestCase {
         try policy.publish(to: file)
         XCTAssertEqual(Policy.read(from: file), policy)
         let saved = try Data(contentsOf: file)
-        _ = MessageRouting.response(sender: "other", body: "deadline", policy: Policy.read(from: file))
+        _ = AppleMessagesAdapter.response(sender: "other", body: "deadline", policy: Policy.read(from: file))
         XCTAssertEqual(try Data(contentsOf: file), saved)
         policy.ordered.append(rule(.spam, "150"))
         try policy.publish(to: file)
@@ -162,9 +162,9 @@ final class RuleEngineTests: XCTestCase {
     func testSupportedActionsAndPlatformGuard() {
         for action in RuleAction.allCases {
             let policy = Policy(custom: [rule(.keyword, "hello", action)])
-            XCTAssertEqual(MessageRouting.response(sender: "sender", body: "hello", policy: policy).action,
-                           MessageRouting.action(for: action.category))
-            XCTAssertEqual(MessageRouting.response(sender: nil, body: "hello", policy: policy).action, .allow)
+            XCTAssertEqual(AppleMessagesAdapter.response(sender: "sender", body: "hello", policy: policy).action,
+                           AppleMessagesAdapter.action(for: action.category))
+            XCTAssertEqual(AppleMessagesAdapter.response(sender: nil, body: "hello", policy: policy).action, .allow)
         }
     }
 }

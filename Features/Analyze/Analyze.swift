@@ -24,6 +24,7 @@ struct Analyze: View {
                 Section {
                     TextField("Sender (optional)", text: $sender).focused($editing, equals: .sender)
                     TextField("Type or paste a message", text: $message, axis: .vertical)
+                        .accessibilityLabel("Message to analyze")
                         .lineLimit(4...10).focused($editing, equals: .message)
                 } footer: {
                     Label("Checked on this device. ClearInbox never reads your clipboard automatically.",
@@ -38,7 +39,7 @@ struct Analyze: View {
                         feedback = false
                         result = nil
                         request = UUID()
-                    }.disabled(request != nil || message.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                    }.accessibilityHint("Checks the entered text on your device without moving it.").disabled(request != nil || message.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 }.listRowInsets(EdgeInsets()).listRowBackground(Color.clear)
 
                 Section("Assessment") {

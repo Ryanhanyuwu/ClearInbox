@@ -9,3 +9,11 @@ See [rule precedence and normalization](Rules.md). The engine computes the balan
 No credentials, backend or provider SDKs are required. Future providers must isolate OAuth tokens in Keychain and never receive SMS content.
 
 See [decision evidence and provider record boundaries](Explanations.md).
+
+## Integrations
+
+Home and Settings render the same explicit ProviderRegistry. No app discovery or notification APIs are involved. The extension receives an IdentityLookup event and calls AppleMessagesAdapter once per eligible query. It has no mailbox interface, account connection, history or write path. Setup required means setup guidance is pending. User confirmation changes the reminder to Activation unverified. Neither state proves the system setting.
+
+Future account adapters live in App/Providers, outside the extension. Register new providers as planned with no capabilities until an implementation is ready. For each account obtain a fresh authorization check before displaying status or acting. Discard stale results on account changes and foreground transitions. Only a matching authorized check can display Connected. A missing account, expired authorization and a failed check have distinct outcomes. Credentials belong in Keychain.
+
+Intersect declared capabilities with the authenticated adapter's conformances. Eligible listing uses opaque cursors. Quarantine must support restoration using a receipt. Unsubscribe information is read-only and any future action requires separate user consent. No real email adapter ships yet.

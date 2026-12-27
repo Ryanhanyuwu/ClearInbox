@@ -1,17 +1,22 @@
 import SwiftUI
 
 struct Notice: View {
+    @ScaledMetric(relativeTo: .title3) private var iconSize: CGFloat = 42
+    @Environment(\.dynamicTypeSize) private var typeSize
     let symbol: String
     let title: String
     let detail: String
     var color: Color = .blue
 
     var body: some View {
-        HStack(alignment: .top, spacing: 14) {
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10))
+            : AnyLayout(HStackLayout(alignment: .top, spacing: 14))
+        layout {
             Image(systemName: symbol)
                 .font(.title3.weight(.semibold))
                 .foregroundStyle(color)
-                .frame(width: 42, height: 42)
+                .frame(width: iconSize, height: iconSize)
                 .background(color.opacity(0.12), in: RoundedRectangle(cornerRadius: 13))
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 5) {
@@ -34,7 +39,8 @@ struct PrimaryAction: View {
     var body: some View {
         Button(action: action) {
             Label(title, systemImage: symbol)
-                .font(.headline).frame(maxWidth: .infinity, minHeight: 32)
+                .font(.headline).fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, minHeight: 44)
         }
         .buttonStyle(.borderedProminent).controlSize(.large)
     }

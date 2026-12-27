@@ -27,3 +27,7 @@
 ## Personalization
 
 Run PersonalizationTests for routing, topic detection, priority, protected alerts, vote limits, isolation, pause and reset. On a signed device opt in, analyze a synthetic store discount and choose Filter messages like this. Recheck after restart, change to Keep, pause and reset. Confirm explicit rules survive and an incoming eligible SMS never changes the policy file. Check high-risk warnings even for allowed senders.
+
+## Integration checks
+
+Run IntegrationTests for evidence, provider boundaries, authorization gates and preset persistence. On iPhone compare Home and Settings → Integrations before and after optional confirmation and after relaunch. Change filtering in iOS Settings and verify the app never claims activation. Confirm planned email providers expose information only. Test all tabs and onboarding with VoiceOver, largest Dynamic Type, light and dark appearances, Increase Contrast and Reduce Motion. Verify the setup guide scrolls past the bottom button, names and status remain readable, and manual counts never imply automatic activity.

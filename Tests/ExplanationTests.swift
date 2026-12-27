@@ -83,9 +83,9 @@ final class ExplanationTests: XCTestCase {
 
     func testIncomingFailureReasons() {
         enum Failure: Error { case unavailable }
-        XCTAssertEqual(MessageRouting.incoming(sender: nil, body: "hello", policy: Policy()).codes, [.missingSender])
-        XCTAssertEqual(MessageRouting.incoming(sender: "abc", body: nil, policy: Policy()).codes, [.missingBody])
-        let failed = MessageRouting.incoming(sender: "abc", body: "hello", policy: Policy()) { _, _, _ in
+        XCTAssertEqual(AppleMessagesAdapter.incoming(sender: nil, body: "hello", policy: Policy()).codes, [.missingSender])
+        XCTAssertEqual(AppleMessagesAdapter.incoming(sender: "abc", body: nil, policy: Policy()).codes, [.missingBody])
+        let failed = AppleMessagesAdapter.incoming(sender: "abc", body: "hello", policy: Policy()) { _, _, _ in
             throw Failure.unavailable
         }
         XCTAssertEqual(failed.codes, [.classificationFailed])

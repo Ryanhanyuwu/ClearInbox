@@ -1,7 +1,7 @@
 import Foundation
 import IdentityLookup
 
-enum MessageRouting {
+enum AppleMessagesAdapter {
     static func action(for category: MessageCategory) -> ILMessageFilterAction {
         switch category {
         case .legitimate, .uncertain: return .allow

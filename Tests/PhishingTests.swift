@@ -59,7 +59,7 @@ final class PhishingTests: XCTestCase {
             XCTAssertTrue(risk.indicators.contains(indicator), text)
             XCTAssertGreaterThanOrEqual(risk.indicators.count, 2, text)
             XCTAssertEqual(risk.recommendation, .junk, text)
-            XCTAssertEqual(MessageRouting.response(sender: "sender", body: text, policy: Policy()).action, .junk, text)
+            XCTAssertEqual(AppleMessagesAdapter.response(sender: "sender", body: text, policy: Policy()).action, .junk, text)
         }
     }
 
