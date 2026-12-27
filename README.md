@@ -34,3 +34,5 @@ The checked-in model builds without Python. To regenerate on Linux with Python 3
 ## Finding your way around
 
 Home links to setup, rules and analysis. Setup confirmation is a personal reminder, not a live reading of iOS settings. Activity shows optional manual counts and how to recover texts in Messages. Rules manages sender lists, phrases and promotion preferences. Analyze checks only what you enter. Settings includes service availability, count controls, automatic draft clearing when backgrounded and help.
+
+See the [physical iPhone filtering guide](Documentation/iPhoneTesting.md) for activation, synthetic examples and recovery. [Apple’s IdentityLookup documentation](https://developer.apple.com/documentation/identitylookup/sms-and-mms-message-filtering) describes eligibility.

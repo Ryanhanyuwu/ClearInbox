@@ -45,8 +45,8 @@ struct Analyze: View {
                     if request != nil {
                         Working(title: "Checking on device…")
                     } else if let result {
-                        Notice(symbol: result.junk ? "exclamationmark.triangle.fill" : "shield",
-                               title: result.junk ? "Likely junk" : "Not flagged",
+                        Notice(symbol: result.junk ? "exclamationmark.triangle.fill" : "info.circle",
+                               title: result.category.rawValue,
                                detail: result.explanation, color: result.junk ? .orange : .teal)
                         Text("Checks can miss scams. Verify requests through a known channel.")
                             .font(.footnote).foregroundStyle(.secondary)

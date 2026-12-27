@@ -27,7 +27,8 @@ struct SetupGuide: View {
                        detail: "The filter sees only eligible SMS and MMS from unknown senders that iOS sends it. ClearInbox can’t browse your inbox, screen iMessages or read other apps’ notifications. Manual checks use only what you enter.", color: .teal)
                 Divider()
                 Notice(symbol: "gearshape", title: "Enable in iPhone Settings",
-                       detail: "Open Settings → Apps → Messages, or Settings → Messages on iOS 17. Under Unknown & Spam or Text Message Filter, enable unknown sender screening if needed and select ClearInbox. Labels vary by iOS version.")
+                       detail: "Installation alone leaves filtering off. Open Settings → Apps → Messages (Settings → Messages on iOS 17). Enable Screen Unknown Senders or Filter Unknown Senders, then select ClearInbox under Text Message Filter or Unknown & Spam. Confirm the iOS prompt if shown.")
+                Notice(symbol: "tray.full", title: "Where texts go", detail: "Messages may sort eligible texts into Junk, Promotions or Transactions. Uncertain texts follow normal delivery, which may include Unknown Senders.")
                 Recovery()
                 if !welcome {
                     Toggle("I selected ClearInbox in Settings", isOn: $confirmed)

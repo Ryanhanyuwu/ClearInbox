@@ -4,9 +4,8 @@ final class MessageFilterExtension: ILMessageFilterExtension, ILMessageFilterQue
     func handle(_ queryRequest: ILMessageFilterQueryRequest,
                 context: ILMessageFilterExtensionContext,
                 completion: @escaping (ILMessageFilterQueryResponse) -> Void) {
-        let result = Filter.check(queryRequest.sender ?? "", queryRequest.messageBody ?? "", Policy.read())
-        let response = ILMessageFilterQueryResponse()
-        response.action = result.junk ? .junk : .allow
-        completion(response)
+        completion(MessageRouting.response(sender: queryRequest.sender,
+                                           body: queryRequest.messageBody,
+                                           policy: Policy.read()))
     }
 }

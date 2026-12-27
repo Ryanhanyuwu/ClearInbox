@@ -10,3 +10,5 @@
 | Recovery | Messages Junk review | No app deletion or inbox control |
 | iMessage, third-party alerts | Excluded | No interception |
 | Gmail, Outlook, unsubscribe | Planned | No account access |
+| Promotions and transactions | IdentityLookup category actions | Messages controls folder availability |
+| RCS | Unverified | No compatibility claim |

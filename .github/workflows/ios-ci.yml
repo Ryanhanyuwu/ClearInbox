@@ -17,7 +17,20 @@ jobs:
       - name: Compile unsigned app and embedded extension
         run: |
           xcodebuild -project ClearInbox.xcodeproj -scheme ClearInbox -configuration Debug \
-            -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO build
+            -destination 'generic/platform=iOS' -derivedDataPath "$RUNNER_TEMP/DeviceBuild" CODE_SIGNING_ALLOWED=NO build
+      - name: Verify embedded IdentityLookup extension and inspect SDK
+        run: |
+          set -euo pipefail
+          xcrun --sdk iphoneos --show-sdk-version
+          headers="$(xcrun --sdk iphoneos --show-sdk-path)/System/Library/Frameworks/IdentityLookup.framework/Headers"
+          grep -Ei 'ILMessageFilterAction(Allow|Junk|Transaction|Promotion)|\bRCS\b' "$headers"/*.h || true
+          plugin="$RUNNER_TEMP/DeviceBuild/Build/Products/Debug-iphoneos/ClearInbox.app/PlugIns/MessageFilterExtension.appex"
+          test -f "$plugin/MessageFilterExtension"
+          test -d "$plugin/Risk.mlmodelc"
+          point=$(plutil -extract NSExtension.NSExtensionPointIdentifier raw "$plugin/Info.plist")
+          principal=$(plutil -extract NSExtension.NSExtensionPrincipalClass raw "$plugin/Info.plist")
+          test "$point" = com.apple.identitylookup.message-filter
+          test "$principal" = MessageFilterExtension.MessageFilterExtension
       - name: Run hosted XCTest on an available iPhone
         run: |
           set -euo pipefail

@@ -29,14 +29,19 @@ struct Policy: Codable, Equatable {
         return policy
     }
 
-    func publish() throws {
-        guard let file = Self.file else { throw CocoaError(.fileNoSuchFile) }
-        try JSONEncoder().encode(self).write(to: file, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
-    }
+}
+
+enum MessageCategory: String {
+    case legitimate = "Legitimate"
+    case junk = "Likely junk"
+    case promotion = "Promotion"
+    case transaction = "Transaction"
+    case uncertain = "Uncertain"
 }
 
 struct Decision {
-    let junk: Bool
+    let category: MessageCategory
+    var junk: Bool { category == .junk }
     let explanation: String
 }
 
@@ -48,19 +53,22 @@ enum Filter {
 
     static func check(_ sender: String, _ body: String, _ policy: Policy) -> Decision {
         let id = sender.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
-        let text = body.lowercased()
+        let text = body.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        guard !text.isEmpty else {
+            return Decision(category: .uncertain, explanation: "No message text available.")
+        }
         if !id.isEmpty, let match = policy.rules.first(where: { $0.kind != .phrase && $0.value == id }) {
-            return Decision(junk: match.kind == .block, explanation: "Matched your rule • " + match.kind.rawValue)
+            return Decision(category: match.kind == .block ? .junk : .legitimate, explanation: "Matched your rule • " + match.kind.rawValue)
         }
         if policy.rules.contains(where: { $0.kind == .phrase && text.contains($0.value) }) {
-            return Decision(junk: true, explanation: "Matched a phrase you flagged.")
+            return Decision(category: .junk, explanation: "Matched a phrase you flagged.")
         }
         let signals = [
             ("link", "Web link", ["http://", "https://", "www."]),
             ("urgent", "Urgency", ["urgent", "act now", "immediately", "suspended"]),
             ("credentials", "Account access", ["password", "verify your", "sign in", "login"]),
-            ("prize", "Reward offer", ["claim your", "winner", "prize"]),
-            ("promotion", "Promotion", ["% off", "sale ends", "shop now", "discount"])
+            ("prize", "Reward offer", ["claim your reward", "winner", "prize", "you won", "you have won", "lottery"]),
+            ("promotion", "Promotion", ["% off", "sale ends", "shop now", "discount", "promo code", "limited time offer"])
         ]
         var inputs = [String: Double]()
         var reasons = [String]()
@@ -69,17 +77,48 @@ enum Filter {
             inputs[key] = found ? 1 : 0
             if found { reasons.append(reason) }
         }
-        let features = try? MLDictionaryFeatureProvider(dictionary: inputs)
-        let prediction = features.flatMap { try? model?.prediction(from: $0) }
-        let score = prediction?.featureValue(for: "risk")?.doubleValue
-        let phishing = inputs["link"] == 1 && inputs["credentials"] == 1
-        let threshold = policy.sensitivity == 0 ? 0.85 : policy.sensitivity == 2 ? 0.45 : 0.60
-        let promotion = (policy.flagPromotions ?? (policy.sensitivity == 2)) && inputs["promotion"] == 1
-        let flagged = phishing || (score ?? 0) >= threshold || promotion
-        let basis = phishing ? "Possible phishing" :
-            (promotion ? "Promotion rule" :
-                (score == nil ? "Rules only • model unavailable" : "On-device model"))
-        return Decision(junk: flagged, explanation: basis + "\n" +
-            (reasons.isEmpty ? "No recognized warning signs." : reasons.joined(separator: " · ")))
+        let link = inputs["link"] == 1
+        let reward = inputs["prize"] == 1
+        let urgent = inputs["urgent"] == 1
+        let offer = inputs["promotion"] == 1
+        let evidence = reasons.joined(separator: " · ")
+        func contains(_ words: [String]) -> Bool {
+            words.contains { text.contains($0) }
+        }
+        if link && (inputs["credentials"] == 1 || contains(["confirm your account", "update payment", "pay a fee"])) {
+            return Decision(category: .junk, explanation: "Possible phishing • Link with an account or payment request")
+        }
+        if reward && (link || urgent || contains(["claim now", "claim your prize", "claim your reward", "reply win"])) {
+            return Decision(category: .junk, explanation: "Suspicious reward request • " + evidence)
+        }
+        if offer && (policy.flagPromotions ?? (policy.sensitivity == 2)) {
+            return Decision(category: .junk, explanation: "Promotion rule • " + evidence)
+        }
+        if !link && !offer && !reward {
+            let code = contains(["verification code", "security code", "one-time code", "one time password", " otp ", "otp:", "otp is", "login code"])
+                && text.range(of: #"(?:^|[^0-9])[0-9]{4,8}(?:[^0-9]|$)"#, options: .regularExpression) != nil
+            if code || contains(["appointment reminder", "your appointment", "appointment confirmed", "your order has shipped", "payment received"]) {
+                return Decision(category: .transaction, explanation: code ? "Verification code" : "Appointment, payment or order update")
+            }
+        }
+
+        // The model supplements rules only when several risk signals agree.
+        if reasons.count >= 2 && (urgent || reward || inputs["credentials"] == 1) {
+            let threshold = policy.sensitivity == 0 ? 0.85 : policy.sensitivity == 2 ? 0.45 : 0.60
+            guard let features = try? MLDictionaryFeatureProvider(dictionary: inputs),
+                  let model, let prediction = try? model.prediction(from: features),
+                  let score = prediction.featureValue(for: "risk")?.doubleValue, score.isFinite else {
+                return Decision(category: .uncertain, explanation: "Model unavailable. No junk decision.")
+            }
+            if score >= threshold {
+                return Decision(category: .junk, explanation: "On-device model • " + evidence)
+            }
+        }
+        if offer { return Decision(category: .promotion, explanation: evidence) }
+        if reasons.isEmpty && contains(["see you", "lunch", "on my way", "are you free", "dinner", "how are you"]) {
+            return Decision(category: .legitimate, explanation: "Conversational wording with no recognized warnings.")
+        }
+        return Decision(category: .uncertain, explanation: reasons.isEmpty ?
+            "No clear match. Normal delivery." : "Insufficient evidence • " + evidence)
     }
 }
