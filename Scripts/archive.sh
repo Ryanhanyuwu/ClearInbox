@@ -52,3 +52,25 @@ xcodebuild -quiet -project ClearInbox.xcodeproj -scheme ClearInbox -configuratio
 xcodebuild -exportArchive -archivePath "$archive" -exportPath "$RUNNER_TEMP/export" \
   -exportOptionsPlist "$work/options.plist"
 test -s "$RUNNER_TEMP/export/ClearInbox.ipa"
+
+# Check the exported product before any upload credential becomes available.
+unzip -q "$RUNNER_TEMP/export/ClearInbox.ipa" -d "$work/inspect"
+app="$work/inspect/Payload/ClearInbox.app"
+plutil -lint "$app/PrivacyInfo.xcprivacy"
+for suffix in "" ".Filter"; do
+  bundle="$app"
+  if [[ -n "$suffix" ]]; then bundle="$app/PlugIns/MessageFilterExtension.appex"; fi
+  codesign --verify --strict "$bundle"
+  codesign -d --entitlements :- "$bundle" > "$work/entitlements.plist" 2>/dev/null
+  python3 - "$bundle" "$work/entitlements.plist" "$APP_ID$suffix" <<'PY'
+import os, pathlib, plistlib, sys
+path = pathlib.Path(sys.argv[1])
+info = plistlib.loads((path / "Info.plist").read_bytes())
+ent = plistlib.loads(pathlib.Path(sys.argv[2]).read_bytes())
+if (info["CFBundleIdentifier"] != sys.argv[3] or info["CFBundleShortVersionString"] != "1.0.0"
+    or ent.get("get-task-allow", False) or ent.get("com.apple.developer.team-identifier") != os.environ["TEAM_ID"]
+    or ent.get("com.apple.security.application-groups") != ["group." + os.environ["APP_ID"]]
+    or not (path / "Risk.mlmodelc").is_dir()):
+    sys.exit("Exported bundle failed release validation")
+PY
+done

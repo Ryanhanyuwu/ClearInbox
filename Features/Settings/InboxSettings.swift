@@ -20,6 +20,7 @@ struct InboxSettings: View {
                 }
                 Section {
                     NavigationLink("Personalization") { PersonalizationSettings(profile: $profile) }
+                    Link("Privacy policy", destination: URL(string: "https://github.com/Ryanhanyuwu/ClearInbox/blob/main/Documentation/Privacy.md")!)
                     Toggle("Count manual checks", isOn: $counting)
                     Toggle("Clear Analyze in background", isOn: $clear)
                 } header: { Text("Privacy") } footer: {

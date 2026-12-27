@@ -6,7 +6,7 @@ settings:
   base:
     SWIFT_VERSION: "5.0"
     CURRENT_PROJECT_VERSION: 1
-    MARKETING_VERSION: "0.1.0"
+    MARKETING_VERSION: "1.0.0"
     TARGETED_DEVICE_FAMILY: "1"
 targets:
   ClearInbox:
@@ -42,6 +42,16 @@ targets:
         NSExtension:
           NSExtensionPointIdentifier: com.apple.identitylookup.message-filter
           NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).MessageFilterExtension
+  ClearInboxUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [UITests]
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: org.example.ClearInbox.UITests
+      GENERATE_INFOPLIST_FILE: YES
+      TEST_TARGET_NAME: ClearInbox
+    dependencies:
+      - target: ClearInbox
   ClearInboxTests:
     type: bundle.unit-test
     platform: iOS
@@ -57,4 +67,4 @@ schemes:
       targets:
         ClearInbox: all
     test:
-      targets: [ClearInboxTests]
+      targets: [ClearInboxTests, ClearInboxUITests]

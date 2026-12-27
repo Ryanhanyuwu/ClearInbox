@@ -24,7 +24,7 @@ jobs:
         run: bash Scripts/generate.sh
       - name: Compile unsigned app and embedded extension
         run: |
-          xcodebuild -project ClearInbox.xcodeproj -scheme ClearInbox -configuration Debug \
+          xcodebuild -project ClearInbox.xcodeproj -scheme ClearInbox -configuration Release \
             -destination 'generic/platform=iOS' -derivedDataPath "$RUNNER_TEMP/DeviceBuild" CODE_SIGNING_ALLOWED=NO build
       - name: Verify embedded IdentityLookup extension and inspect SDK
         run: |
@@ -32,8 +32,14 @@ jobs:
           xcrun --sdk iphoneos --show-sdk-version
           headers="$(xcrun --sdk iphoneos --show-sdk-path)/System/Library/Frameworks/IdentityLookup.framework/Headers"
           grep -Ei 'ILMessageFilterAction(Allow|Junk|Transaction|Promotion)|\bRCS\b' "$headers"/*.h || true
-          plugin="$RUNNER_TEMP/DeviceBuild/Build/Products/Debug-iphoneos/ClearInbox.app/PlugIns/MessageFilterExtension.appex"
+          plugin="$RUNNER_TEMP/DeviceBuild/Build/Products/Release-iphoneos/ClearInbox.app/PlugIns/MessageFilterExtension.appex"
           test -f "$plugin/MessageFilterExtension"
+          app="${plugin%/PlugIns/*}"
+          plutil -lint "$app/PrivacyInfo.xcprivacy"
+          test -f "$app/Assets.car"
+          for target in "$app" "$plugin"; do
+            test "$(plutil -extract CFBundleShortVersionString raw "$target/Info.plist")" = 1.0.0
+          done
           test -d "$plugin/Risk.mlmodelc"
           point=$(plutil -extract NSExtension.NSExtensionPointIdentifier raw "$plugin/Info.plist")
           principal=$(plutil -extract NSExtension.NSExtensionPrincipalClass raw "$plugin/Info.plist")
@@ -49,7 +55,7 @@ jobs:
                      if "iOS-" in key for d in group if d["name"].startswith("iPhone")))')
           xcodebuild test -project ClearInbox.xcodeproj -scheme ClearInbox \
             -destination "platform=iOS Simulator,id=$device" \
-            -resultBundlePath "$RUNNER_TEMP/Tests.xcresult" CODE_SIGNING_ALLOWED=NO
+            -parallel-testing-enabled NO -resultBundlePath "$RUNNER_TEMP/Tests.xcresult" CODE_SIGNING_ALLOWED=NO
       - name: Collect toolchain and test counts
         if: always()
         run: |

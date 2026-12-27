@@ -23,10 +23,12 @@ struct Activity: View {
                     }
                     if !counting { Text("Counting is paused in Settings.").font(.footnote) }
                 }
+                #if DEBUG
                 Section("Email") {
                     EmptyPanel(symbol: "tray", title: "No email activity",
                                detail: "Email integrations are coming soon.")
                 }
+                #endif
             }.navigationTitle("Activity")
         }
     }

@@ -13,6 +13,10 @@ enum AppleMessagesAdapter {
 
     static func incoming(sender: String?, body: String?, policy: Policy,
                          classify: (String, String, Policy) throws -> Decision = Filter.check) -> Decision {
+        // Avoid partial classification or unbounded normalization of oversized events.
+        if (sender?.utf8.count ?? 0) > 512 || (body?.utf8.count ?? 0) > 65536 {
+            return Decision(category: .uncertain, reason: .classificationFailed)
+        }
         guard let sender, !sender.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
             return Decision(category: .uncertain, reason: .missingSender)
         }

@@ -4,7 +4,7 @@ struct IntegrationLinks: View {
     @AppStorage("confirmedSetup") private var confirmed = false
 
     var body: some View {
-        ForEach(ProviderRegistry.all) { provider in
+        ForEach(ProviderRegistry.visible) { provider in
             let status = provider.status(userConfirmed: confirmed)
             NavigationLink {
                 IntegrationDetails(provider: provider)

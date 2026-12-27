@@ -65,6 +65,14 @@ enum ProviderRegistry {
                  limitations: "Sign-in, filtering, recovery and unsubscribe tools are unavailable.")
     }
 
+    static var visible: [Provider] {
+        #if DEBUG
+        return all
+        #else
+        return all.filter { $0.availability != .planned }
+        #endif
+    }
+
     static let all = [messages, planned(.gmail, "Gmail", "envelope.fill", "Google"),
                       planned(.outlook, "Outlook", "tray.full.fill", "Microsoft")]
 }
