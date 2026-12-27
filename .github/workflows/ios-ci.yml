@@ -1,10 +1,18 @@
 name: iOS CI
-on: [push, pull_request, workflow_dispatch]
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      intel:
+        description: Use the standard Intel runner when ARM capacity is limited
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
   simulator:
-    runs-on: macos-26
+    runs-on: ${{ inputs.intel && 'macos-26-intel' || 'macos-26' }}
     timeout-minutes: 35
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
