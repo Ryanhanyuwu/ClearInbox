@@ -3,8 +3,9 @@ import XCTest
 
 final class FilterTests: XCTestCase {
     func testModelAndThresholds() {
-        XCTAssertNotNil(Filter.model)
-        let text = "Urgent https://example.invalid"
+        XCTAssertNotNil(SpamModel.bundled)
+        let text = "Free ringtone now"
+        XCTAssertFalse(Filter.check("", "Urgent https://example.invalid", Policy()).junk)
         XCTAssertTrue(Filter.check("", text, Policy()).junk)
         XCTAssertFalse(Filter.check("", text, Policy(sensitivity: 0)).junk)
         XCTAssertFalse(Filter.check("", "Lunch tomorrow?", Policy()).junk)

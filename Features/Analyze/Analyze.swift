@@ -48,6 +48,13 @@ struct Analyze: View {
                         Notice(symbol: result.junk ? "exclamationmark.triangle.fill" : "info.circle",
                                title: result.category.rawValue,
                                detail: result.explanation, color: result.junk ? .orange : .teal)
+                        if let prediction = result.prediction {
+                            LabeledContent("Estimated spam", value: prediction.probability.formatted(.percent.precision(.fractionLength(1))))
+                            Text("Model " + ModelDefaults.version + " · Before personal rules and phishing checks")
+                                .font(.footnote).foregroundStyle(.secondary)
+                        } else {
+                            Text("Spam estimate unavailable. Only rules and safety checks apply.").font(.footnote)
+                        }
                         if let assessment = result.phishing { PhishingDetails(assessment: assessment) }
                         Text("Checks can miss scams. Verify requests through a known channel.")
                             .font(.footnote).foregroundStyle(.secondary)

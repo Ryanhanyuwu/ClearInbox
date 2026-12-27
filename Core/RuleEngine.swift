@@ -37,7 +37,7 @@ struct Condition: Codable, Equatable, Identifiable {
         case .phrase: return facts.text.contains(key)
         case .url: return facts.suspicious
         case .category: return facts.category.rawValue == key
-        case .spam: return facts.spam >= (Int(key) ?? 101)
+        case .spam: return facts.spam.map { $0 >= (Int(key) ?? 101) } ?? false
         case .phishing: return facts.phishing >= (Int(key) ?? 101)
         }
     }
@@ -60,17 +60,17 @@ struct Facts {
     let category: MessageCategory
     let words: Set<String>
     let suspicious: Bool
-    let spam: Int
+    let spam: Int?
     let phishing: Int
     var domain: String? { sender.contains("@") ? sender.components(separatedBy: "@").last : nil }
 
-    init(sender: String, text: String, category: MessageCategory, signals: [String: Double], assessment: PhishingAssessment) {
+    init(sender: String, text: String, category: MessageCategory, prediction: SpamPrediction?, assessment: PhishingAssessment) {
         self.sender = sender
         self.text = text
         self.category = category
         words = Set(Normalize.words(text))
         suspicious = assessment.suspiciousURL
-        spam = Int((SpamEstimate.probability(signals) * 100).rounded())
+        spam = prediction.map { Int(($0.probability * 100).rounded()) }
         phishing = assessment.score
     }
 }

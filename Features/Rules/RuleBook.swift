@@ -135,7 +135,7 @@ private struct ConditionEditor: View {
                 Text("Checks for misleading hosts, internationalized names, HTTP, numeric addresses and short links offline.").font(.footnote)
             case .spam, .phishing:
                 TextField("At least 1–100", text: $condition.value).keyboardType(.numberPad)
-                Text(condition.field == .spam ? "Estimated percent from synthetic training. Real-world accuracy is unknown." :
+                Text(condition.field == .spam ? "Estimated spam percent from a public SMS dataset. Results can vary." :
                         "Risk points from 0 to 100 based on link, urgency and account signals.")
                     .font(.footnote)
             default:
@@ -175,9 +175,9 @@ struct RulePreview: View {
                     Text(report.decision.category.rawValue).font(.headline)
                     Text(report.decision.explanation)
                     LabeledContent("Base category", value: facts.category.rawValue)
-                    LabeledContent("Estimated spam", value: "\(facts.spam)%")
+                    LabeledContent("Estimated spam", value: facts.spam.map { "\($0)%" } ?? "Unavailable")
                     if let risk = report.decision.phishing { PhishingDetails(assessment: risk) }
-                    Text("Synthetic probability estimate and heuristic risk. Neither verifies safety.").font(.footnote)
+                    Text("Model probability estimate and heuristic risk. Neither verifies safety.").font(.footnote)
                 }
                 Section("Matching custom rules in order") {
                     if report.matches.isEmpty { Text("No enabled rules matched.") }

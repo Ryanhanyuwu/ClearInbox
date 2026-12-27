@@ -26,3 +26,6 @@ App/Assets.xcassets/AppIcon.appiconset/Icon.png
 *.keychain*
 *.b64
 private_keys/
+MLTraining/*.zip
+MLTraining/SMSSpamCollection
+MLTraining/data/

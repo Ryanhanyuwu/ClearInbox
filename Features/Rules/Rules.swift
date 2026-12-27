@@ -26,12 +26,14 @@ struct Rules: View {
             Form {
                 Section {
                     Picker("Sensitivity", selection: $policy.sensitivity) {
-                        Text("Gentle").tag(0)
+                        Text("Conservative").tag(0)
                         Text("Balanced").tag(1)
-                        Text("Strict").tag(2)
-                    }.pickerStyle(.segmented)
+                        Text("Aggressive").tag(2)
+                    }
+                    LabeledContent("Spam threshold", value: policy.cutoff.formatted(.percent))
+                    NavigationLink("Adjust thresholds") { ThresholdEditor(policy: $policy) }
                 } header: { Text("Sensitivity") } footer: {
-                    Text("Gentle flags fewer texts. Strict catches more potential junk and may flag legitimate messages.")
+                    Text("Conservative flags fewer texts. Aggressive catches more potential junk and may flag legitimate messages.")
                 }
                 Section {
                     NavigationLink {
@@ -57,7 +59,7 @@ struct Rules: View {
                         Text("Use risk score").tag(Optional(false))
                     }
                 } header: { Text("Categories") } footer: {
-                    Text("By default, Strict flags recognized promotions automatically. Other levels assess them for risk. Personal rules can override these checks.")
+                    Text("By default, Aggressive flags recognized promotions automatically. Other levels assess them for risk. Personal rules can override these checks.")
                 }
             }.navigationTitle("Rules")
         }
@@ -107,5 +109,32 @@ struct RuleList: View {
             }
         }.navigationTitle(kind.title)
         .toolbar { if !items.isEmpty { EditButton() } }
+    }
+}
+
+private struct ThresholdEditor: View {
+    @Binding var policy: Policy
+    @State private var values = ModelDefaults.thresholds
+    @Environment(\.dismiss) private var dismiss
+    private let names = ["Conservative", "Balanced", "Aggressive"]
+
+    var body: some View {
+        Form {
+            Section {
+                ForEach(names.indices, id: \.self) { i in
+                    Stepper(names[i] + " " + values[i].formatted(.percent),
+                            value: $values[i], in: 0.5...1, step: 0.01)
+                }
+            } footer: {
+                Text("Higher thresholds reduce false alarms. Keep Conservative above Balanced and Balanced above Aggressive. Only defaults were evaluated on held-out SMS.")
+            }
+            Button("Restore evaluated defaults") { values = ModelDefaults.thresholds }
+            Button("Save thresholds") {
+                policy.customThresholds = values == ModelDefaults.thresholds ? nil : values
+                dismiss()
+            }.disabled(!Policy.validThresholds(values))
+        }
+        .navigationTitle("Thresholds")
+        .onAppear { values = policy.thresholds }
     }
 }
