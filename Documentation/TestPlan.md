@@ -15,3 +15,5 @@
 - Test sender replacement across lists, phrase deletion, promotion overrides and old policy decoding. Swipe and Edit must remove only selected items.
 - Analyze starts empty without pasteboard access. Enter synthetic text, tap Check, then edit or clear before completion. A stale result must never replace a new request. Verify feedback and the clear-on-background switch.
 - Pause counting, check a message and verify totals stay unchanged. Reset counts and confirm rules remain. Activity should show no SMS history or sample email activity.
+
+- In Custom rules, preview an unsaved draft, save it, edit, reorder two conflicting actions, disable the first, restart and delete. Confirm preview matches Analyze without incrementing counts. Exercise a missing sender in the extension and signed-device policy sharing.

@@ -1,14 +1,5 @@
 import SwiftUI
 
-extension Policy {
-    mutating func add(_ kind: Kind, _ raw: String) {
-        let value = raw.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
-        guard !value.isEmpty else { return }
-        rules.removeAll { $0.value == value && ($0.kind == .phrase) == (kind == .phrase) }
-        rules.insert(Rule(kind: kind, value: value), at: 0)
-    }
-}
-
 extension Kind {
     var title: String {
         switch self {
@@ -43,6 +34,11 @@ struct Rules: View {
                     Text("Gentle flags fewer texts. Strict catches more potential junk and may flag legitimate messages.")
                 }
                 Section {
+                    NavigationLink {
+                        RuleBook(policy: $policy)
+                    } label: {
+                        Label("Custom rules", systemImage: "list.bullet.rectangle").badge(policy.ordered.count)
+                    }
                     ForEach(Kind.allCases, id: \.self) { kind in
                         NavigationLink {
                             RuleList(policy: $policy, kind: kind)
@@ -52,7 +48,7 @@ struct Rules: View {
                         }
                     }
                 } header: { Text("Personal rules") } footer: {
-                    Text("Sender rules take priority over phrases and scam checks. Blocking sends eligible texts to Junk.")
+                    Text("Trusted and blocked senders come first, then custom rules in order, then saved phrases.")
                 }
                 Section {
                     Picker("Promotions", selection: $policy.flagPromotions) {
@@ -61,7 +57,7 @@ struct Rules: View {
                         Text("Use risk score").tag(Optional(false))
                     }
                 } header: { Text("Categories") } footer: {
-                    Text("By default, Strict flags recognized promotions automatically. Other levels assess them for risk. Suspicious requests for account details with a link are flagged at every level.")
+                    Text("By default, Strict flags recognized promotions automatically. Other levels assess them for risk. Personal rules can override these checks.")
                 }
             }.navigationTitle("Rules")
         }
@@ -73,13 +69,22 @@ struct RuleList: View {
     let kind: Kind
     @State private var input = ""
     private var items: [Rule] { policy.rules.filter { $0.kind == kind } }
-    private var value: String { input.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() }
+    private var value: String { kind == .phrase ? Normalize.text(input) : Normalize.sender(input) }
 
     var body: some View {
         Form {
             Section {
                 TextField(kind == .phrase ? "Phrase to flag" : "Exact sender", text: $input)
                     .autocorrectionDisabled().textInputAutocapitalization(.never)
+                if !input.isEmpty && value.isEmpty {
+                    Text("Enter a valid number, email, sender name or phrase.").foregroundStyle(.secondary)
+                } else if kind == .phrase && value.count < 4 && !value.isEmpty {
+                    Text("Short phrases may match many messages.").foregroundStyle(.secondary)
+                } else if kind != .phrase && policy.rules.contains(where: {
+                    $0.kind != .phrase && $0.kind != kind && Normalize.sender($0.value) == value
+                }) {
+                    Text("This replaces the opposite sender rule.").foregroundStyle(.secondary)
+                }
                 Button(kind.rawValue) {
                     policy.add(kind, input)
                     input = ""
