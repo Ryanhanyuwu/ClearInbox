@@ -1,0 +1,16 @@
+*.xcodeproj/
+DerivedData/
+build/
+*.xcresult/
+*.xcarchive/
+*.ipa
+*.p12
+*.mobileprovision
+*.xcuserstate
+.DS_Store
+MessageFilterExtension/Info.plist
+.venv/
+__pycache__/
+.env*
+*.sqlite*
+*.store*

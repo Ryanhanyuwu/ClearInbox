@@ -1,0 +1,33 @@
+name: iOS
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  simulator:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Generate project
+        run: |
+          brew install xcodegen
+          xcodegen generate
+          xcodebuild -version
+      - name: Build app and extension and run XCTest
+        run: |
+          set -euo pipefail
+          device=$(xcrun simctl list devices available -j | python3 -c '
+          import json,sys
+          devices = json.load(sys.stdin)["devices"]
+          print(next(d["udid"] for key, group in sorted(devices.items(), reverse=True)
+                     if "iOS-" in key for d in group if d["name"].startswith("iPhone")))')
+          xcodebuild test -project ClearInbox.xcodeproj -scheme ClearInbox \
+            -destination "platform=iOS Simulator,id=$device" \
+            -resultBundlePath Results.xcresult CODE_SIGNING_ALLOWED=NO
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Simulator-results
+          path: Results.xcresult

@@ -1,0 +1,31 @@
+# ClearInbox
+
+An iPhone prototype for iOS 17 and later. SwiftData sets the minimum version. Analyze a pasted message offline, adjust sensitivity, and override decisions with sender and phrase rules. The embedded IdentityLookup extension handles eligible unknown-sender SMS/MMS after activation. No iMessage scanning, message history access or email integration.
+
+## Windows to GitHub Actions
+
+From an extracted copy with Git and GitHub CLI installed, run these PowerShell commands once if the public repository does not exist. Use your intended GitHub account and a configured Git author.
+
+```powershell
+gh auth login
+gh auth setup-git
+git init -b main
+git add .
+git commit -m "Add ClearInbox iOS prototype"
+gh repo create ClearInbox --public --source=. --remote=origin --push
+gh run list --workflow ios.yml
+```
+
+For an existing empty repository, replace the creation command with `git remote add origin https://github.com/OWNER/ClearInbox.git` then `git push -u origin main`. Check Actions → iOS for logs and the XCTest result bundle. Subsequent pushes and pull requests trigger the same job. The standard macOS runner installs XcodeGen and runs simulator tests. This produces no installable phone build.
+
+## Try it
+
+In Analyze enter “Verify your password https://example.invalid” and check for a phishing warning. Add a sender to test a trust override. Remove it by swiping in Rules. Strict also flags recognized promotions. These English heuristics and synthetic model can miss scams or flag legitimate messages. Never rely on a negative result as proof of safety.
+
+For a signed phone build, replace org.example.ClearInbox throughout project.yml, Shared.entitlements and Core/Filter.swift with your unique identifier stem. Register both bundle IDs and the matching App Group in Apple Developer, enable the group for both targets and provision both under one team. Generate with `xcodegen generate` on macOS and sign using Xcode or a separately configured secure signing job. Select ClearInbox in Messages filtering settings. Settings paths vary by iOS version. Review Junk in Messages directly.
+
+## Model
+
+The checked-in model builds without Python. To regenerate on Linux with Python 3.12, install MLTraining/requirements.txt in a virtual environment and run `python MLTraining/train.py`. The export checks coefficient parity for all 32 synthetic combinations. Only Apple platforms can validate runtime predictions.
+
+[Architecture](Documentation/Architecture.md) · [Capabilities](Documentation/Capabilities.md) · [Roadmap](Documentation/Roadmap.md) · [Test plan](Documentation/TestPlan.md) · [Contributor instructions](AGENTS.md)
