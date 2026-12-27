@@ -147,6 +147,17 @@ final class RuleEngineTests: XCTestCase {
         XCTAssertEqual(Policy.read(from: file), Policy())
     }
 
+    func testUnknownConditionDoesNotEraseOtherRules() throws {
+        var policy = Policy()
+        policy.add(.trust, "store")
+        policy.ordered = [rule(.keyword, "sale"), rule(.phrase, "deadline", .promotion)]
+        let json = String(decoding: try JSONEncoder().encode(policy), as: UTF8.self)
+        let edited = json.replacingOccurrences(of: "Keyword", with: "Unknown field")
+        let restored = try JSONDecoder().decode(Policy.self, from: Data(edited.utf8))
+        XCTAssertEqual(restored.rules, policy.rules)
+        XCTAssertEqual(restored.ordered, [policy.ordered[1]])
+    }
+
     func testSupportedActionsAndPlatformGuard() {
         for action in RuleAction.allCases {
             let policy = Policy(custom: [rule(.keyword, "hello", action)])

@@ -50,7 +50,7 @@ struct Analyze: View {
                                detail: result.explanation, color: result.junk ? .orange : .teal)
                         Text("Checks can miss scams. Verify requests through a known channel.")
                             .font(.footnote).foregroundStyle(.secondary)
-                        if !sender.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                        if !Normalize.sender(sender).isEmpty {
                             Button(result.junk ? "Trust this sender" : "Block this sender") {
                                 policy.add(result.junk ? .trust : .block, sender)
                                 feedback = true

@@ -26,14 +26,36 @@ struct Policy: Codable, Equatable {
 
     static func read(from url: URL? = Policy.file) -> Policy {
         guard let url, let data = try? Data(contentsOf: url),
-              var policy = try? JSONDecoder().decode(Self.self, from: data) else { return Policy() }
-        var ids = Set<UUID>()
-        if let custom = policy.custom {
-            policy.custom = custom.filter { $0.valid && ids.insert($0.id).inserted }.prefix(100).map { $0 }
-        }
+              let policy = try? JSONDecoder().decode(Self.self, from: data) else { return Policy() }
         return policy
     }
 
+}
+
+extension Policy {
+    // Decode each custom rule independently. An unknown field must never turn
+    // an AND group into a less restrictive rule or discard unrelated protections.
+    private struct StoredRule: Decodable {
+        let rule: CustomRule?
+        init(from decoder: Decoder) throws {
+            rule = try? CustomRule(from: decoder)
+        }
+    }
+
+    init(from decoder: Decoder) throws {
+        let data = try decoder.container(keyedBy: CodingKeys.self)
+        rules = try data.decode([Rule].self, forKey: .rules)
+        let level = try data.decode(Int.self, forKey: .sensitivity)
+        sensitivity = (0...2).contains(level) ? level : 1
+        flagPromotions = try data.decodeIfPresent(Bool.self, forKey: .flagPromotions)
+        if let entries = try data.decodeIfPresent([StoredRule].self, forKey: .custom) {
+            var ids = Set<UUID>()
+            custom = entries.prefix(100).compactMap { entry in
+                guard let rule = entry.rule, rule.valid, ids.insert(rule.id).inserted else { return nil }
+                return rule
+            }
+        }
+    }
 }
 
 enum MessageCategory: String, CaseIterable {
