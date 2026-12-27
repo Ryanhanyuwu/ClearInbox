@@ -1,0 +1,9 @@
+# Local personalization
+
+The app stores one profile per installation in the existing protected App Group policy. People sharing an unlocked installation share these choices. The extension only reads policy. The host writes normalized sender IDs, exact email sender domains, selected topics and aggregate signed votes only after explicit choices. No historical SMS, message text or linked domains enter feedback. No network service or general model training is involved.
+
+Existing explicit rules retain priority. High phishing risk overrides personalization. English cues for codes, medical, financial, school and transaction updates bypass topic filtering and learned thresholds. They remain transactions or go to normal delivery for review. These cues can miss alerts or match misleading claims. They never authenticate a sender. Personal sender allowances take precedence over topic choices. Keep allows delivery and Filter uses reversible Junk routing with an unwanted preference reason. Automatic retains the general promotion and spam checks.
+
+Each manual spam vote adds one and each contrary vote subtracts one, saturating at ±20 per key. At least six net votes are needed. The first qualifying scope wins in sender, exact email domain, topic, then overall order. Each net spam vote lowers the threshold by 0.2 percentage points locally or 0.05 points overall. Contrary votes raise it. Bounds are 50–100%. These are conservative engineering limits without measured personalization accuracy. Up to 1,024 vote keys are retained. Repeated submissions count again. Model probabilities and custom rule inputs remain unchanged.
+
+Disable pauses use and collection. Reset removes profile data and disables personalization. Separate explicit rules and analysis counts have their own controls. Check for a storage warning after changes, since a failed save leaves the extension on its previous policy.

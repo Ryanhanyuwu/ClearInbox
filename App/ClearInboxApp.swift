@@ -33,7 +33,7 @@ struct InboxTabs: View {
                 .tabItem { Label("Rules", systemImage: "slider.horizontal.3") }.tag(InboxTab.rules)
             Analyze(policy: $policy)
                 .tabItem { Label("Analyze", systemImage: "magnifyingglass") }.tag(InboxTab.analyze)
-            InboxSettings()
+            InboxSettings(profile: $policy.personalization)
                 .tabItem { Label("Settings", systemImage: "gearshape") }.tag(InboxTab.settings)
         }
         .tint(.blue)

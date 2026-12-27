@@ -42,3 +42,7 @@ See the [physical iPhone filtering guide](Documentation/iPhoneTesting.md) for ac
 [On-device phishing indicators, risk levels and limitations](Documentation/Phishing.md)
 
 [How to read an assessment and its technical details](Documentation/Explanations.md)
+
+## Local personalization
+
+Open Rules → Personalization to opt in. Choose Keep, Filter or Automatic for each of eight topics. Analyze accepts manual feedback after a check. [How personalization works](Documentation/Personalization.md)

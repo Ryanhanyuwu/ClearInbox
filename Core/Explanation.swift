@@ -9,6 +9,7 @@ enum EvidenceSource: String {
 }
 
 enum ReasonCode: String, Codable {
+    case important, wanted, unwanted, personalSender, adjustedThreshold
     case missingBody, missingSender, classificationFailed, trustedSender, blockedSender, customRule, phrase
     case promotionPreference, phishing, verificationCode, transaction, modelSpam, modelBelowThreshold
     case inferenceUnavailable, promotion, personal, uncertain, spamCondition, riskCondition, urlCondition, categoryCondition
@@ -18,13 +19,19 @@ enum ReasonCode: String, Codable {
         case .missingBody, .missingSender, .classificationFailed, .uncertain, .inferenceUnavailable: return .fallback
         case .modelSpam, .modelBelowThreshold, .spamCondition: return .model
         case .phishing, .riskCondition, .urlCondition: return .phishing
-        case .promotionPreference, .trustedSender, .blockedSender: return .preference
+        case .important: return .rule
+        case .wanted, .unwanted, .personalSender, .adjustedThreshold, .promotionPreference, .trustedSender, .blockedSender: return .preference
         case .customRule, .phrase, .verificationCode, .transaction, .promotion, .personal, .categoryCondition: return .rule
         }
     }
 
     var summary: String {
         switch self {
+        case .important: return "This may be an important update. Review it independently before taking action."
+        case .wanted: return "You chose to keep messages in this category."
+        case .unwanted: return "You chose to filter this category. This preference alone does not indicate fraud."
+        case .personalSender: return "You chose to allow this sender in your personal preferences."
+        case .adjustedThreshold: return "Repeated feedback adjusted the local spam threshold."
         case .missingBody: return "There’s no message text to check."
         case .missingSender: return "The incoming message has no sender. Normal delivery applies."
         case .classificationFailed: return "The check couldn’t finish. Normal delivery applies."
@@ -62,7 +69,16 @@ struct Decision {
     var codes: [ReasonCode] { [reason] + supporting }
     var explanation: String { reason.summary }
 
+    var title: String {
+        switch reason {
+        case .unwanted, .promotionPreference: return "Unwanted by preference"
+        case .wanted, .personalSender: return "Kept by preference"
+        default: return category.rawValue
+        }
+    }
+
     var recommendation: String {
+        if reason == .unwanted || reason == .promotionPreference { return "Review in Junk if you change your mind." }
         if junk { return "Keep in Junk and verify before responding." }
         if let risk = phishing, risk.level != .low {
             return "Verify through a known channel before replying or following a link."

@@ -23,3 +23,7 @@
 - Run MLTraining/test_pipeline.py and reproduce the model using the [training instructions](../MLTraining/README.md). ModelTests validates active feature buckets, Core ML probabilities, missing inference, sensitivity cutoffs and manual overrides on synthetic fixtures.
 
 - Run ExplanationTests for precedence, short-circuit evidence, fallback reasons, privacy projection and reconstructed feature effects. In Analyze and rule previews compare an overridden spam decision with a rule-driven one. Expand technical details, edit text, clear the view and check that no previous explanation remains.
+
+## Personalization
+
+Run PersonalizationTests for routing, topic detection, priority, protected alerts, vote limits, isolation, pause and reset. On a signed device opt in, analyze a synthetic store discount and choose Filter messages like this. Recheck after restart, change to Keep, pause and reset. Confirm explicit rules survive and an incoming eligible SMS never changes the policy file. Check high-risk warnings even for allowed senders.

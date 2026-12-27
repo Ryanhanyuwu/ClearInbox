@@ -53,6 +53,7 @@ struct Rules: View {
                     Text("Trusted and blocked senders come first, then custom rules in order, then saved phrases.")
                 }
                 Section {
+                    NavigationLink("Personalization") { PersonalizationSettings(profile: $policy.personalization) }
                     Picker("Promotions", selection: $policy.flagPromotions) {
                         Text("Follow sensitivity").tag(nil as Bool?)
                         Text("Always flag").tag(Optional(true))

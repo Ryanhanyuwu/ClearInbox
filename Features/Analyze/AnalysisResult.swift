@@ -7,8 +7,8 @@ struct AnalysisResult: View {
     private var decision: Decision { report.decision }
 
     var body: some View {
-        Notice(symbol: decision.junk ? "exclamationmark.triangle.fill" : "info.circle",
-               title: decision.category.rawValue, detail: decision.explanation,
+        Notice(symbol: decision.reason == .unwanted ? "line.3.horizontal.decrease.circle" : decision.junk ? "exclamationmark.triangle.fill" : "info.circle",
+               title: decision.title, detail: decision.explanation,
                color: decision.junk ? .orange : .blue)
         VStack(alignment: .leading, spacing: 5) {
             Text("Recommended action").font(.headline)

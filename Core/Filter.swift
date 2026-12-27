@@ -29,6 +29,7 @@ struct Policy: Codable, Equatable {
     var custom: [CustomRule]?
     var rules: [Rule] = []
     var sensitivity = 1
+    var personalization = Personalization()
     static var file: URL? {
         FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: "group.org.example.ClearInbox")?
             .appendingPathComponent("policy.json")
@@ -54,6 +55,7 @@ extension Policy {
 
     init(from decoder: Decoder) throws {
         let data = try decoder.container(keyedBy: CodingKeys.self)
+        personalization = (try? data.decode(Personalization.self, forKey: .personalization)) ?? Personalization()
         rules = try data.decode([Rule].self, forKey: .rules)
         let level = try data.decode(Int.self, forKey: .sensitivity)
         sensitivity = (0...2).contains(level) ? level : 1
@@ -131,12 +133,13 @@ enum ClassificationEngine {
         var lists = Kind.allCases.filter { kind in listed.contains { $0.kind == kind } }
         if phrase { lists.append(.phrase) }
 
+        var cutoff = policy.cutoff
         func result(_ choice: Decision) -> Report {
             var decision = choice
             decision.phishing = assessment
             decision.prediction = prediction
             return Report(decision: decision, matches: matches, facts: facts,
-                          listMatches: lists, threshold: policy.cutoff)
+                          listMatches: lists, threshold: cutoff)
         }
         if lists.contains(.trust) { return result(Decision(category: .legitimate, reason: .trustedSender)) }
         if lists.contains(.block) { return result(Decision(category: .junk, reason: .blockedSender)) }
@@ -157,10 +160,33 @@ enum ClassificationEngine {
                                    supporting: codes.filter { seen.insert($0).inserted }))
         }
         if phrase { return result(Decision(category: .junk, reason: .phrase)) }
+        if assessment.recommendation == .junk { return result(baseline) }
+        if Topic.important(facts) {
+            if baseline.category == .transaction { return result(baseline) }
+            return result(Decision(category: .uncertain, reason: .important))
+        }
+        let profile = policy.personalization
+        if profile.enabled {
+            let topic = Topic.detect(facts)
+            if !id.isEmpty && profile.allowed.contains(id) {
+                return result(Decision(category: .uncertain, reason: .personalSender))
+            }
+            if let topic {
+                switch profile.choices[topic] ?? .automatic {
+                case .keep: return result(Decision(category: .uncertain, reason: .wanted))
+                case .filter: return result(Decision(category: .junk, reason: .unwanted))
+                case .automatic: break
+                }
+            }
+            cutoff = profile.cutoff(policy.cutoff, sender: id, topic: topic)
+        }
         if (policy.flagPromotions ?? (policy.sensitivity == 2)) && signals.inputs["promotion"] == 1 {
             return result(Decision(category: .junk, reason: .promotionPreference))
         }
-        let decision = policy.cutoff == ModelDefaults.thresholds[1] ? baseline : classify(text, signals, assessment, prediction, cutoff: policy.cutoff)
+        var decision = cutoff == ModelDefaults.thresholds[1] ? baseline : classify(text, signals, assessment, prediction, cutoff: cutoff)
+        if cutoff != policy.cutoff && (decision.codes.contains(.modelSpam) || decision.codes.contains(.modelBelowThreshold)) {
+            decision.supporting.append(.adjustedThreshold)
+        }
         return result(decision)
     }
 

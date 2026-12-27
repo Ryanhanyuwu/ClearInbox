@@ -53,7 +53,7 @@ struct Analyze: View {
                             }
                         }
                     } else if feedback {
-                        Notice(symbol: "slider.horizontal.3", title: "Sender rule updated",
+                        Notice(symbol: "slider.horizontal.3", title: "Feedback applied",
                                detail: "Check again to see the effect of your change.")
                     } else {
                         Notice(symbol: "text.magnifyingglass", title: "Ready to check",
@@ -63,6 +63,9 @@ struct Analyze: View {
                         Notice(symbol: "exclamationmark.circle", title: "Count couldn’t be saved",
                                detail: "Check available storage. Your assessment is still available.", color: .orange)
                     }
+                }
+                if let facts = result?.facts {
+                    feedbackControls(facts)
                 }
             }
             .scrollDismissesKeyboard(.interactively)
@@ -85,6 +88,51 @@ struct Analyze: View {
                 if counting { record(report.decision) }
             }
         }
+    }
+
+    private func feedbackControls(_ facts: Facts) -> some View {
+        let topic = Topic.detect(facts)
+        return Section {
+            if policy.personalization.enabled {
+                if let topic { LabeledContent("Category", value: topic.rawValue) }
+                Button("This is spam") { vote(true, facts, topic) }
+                Button("This is not spam") { vote(false, facts, topic) }
+                if !facts.sender.isEmpty {
+                    Button("Always allow this sender") {
+                        policy.personalization.allowed.insert(facts.sender)
+                        finishFeedback()
+                    }.disabled(policy.personalization.allowed.contains(facts.sender))
+                }
+                if let topic {
+                    Menu("Filter messages like this") {
+                        Button("Send all matching messages to Junk · " + topic.rawValue) {
+                            policy.personalization.choices[topic] = .filter
+                            finishFeedback()
+                        }
+                    }
+                } else {
+                    Text("No supported promotional category detected. Use Rules for a specific match.")
+                        .font(.footnote)
+                }
+            }
+            NavigationLink("Personalization settings") {
+                PersonalizationSettings(profile: $policy.personalization)
+            }
+        } header: { Text("Personal feedback") } footer: {
+            Text(policy.personalization.enabled
+                 ? "Votes save local counts by sender, sender email domain and category. Six net votes can begin adjusting sensitivity. Sender and category choices apply immediately after explicit rules and safety checks."
+                 : "Enable personalization to give feedback. Check again after changing settings.")
+        }
+    }
+
+    private func vote(_ spam: Bool, _ facts: Facts, _ topic: Topic?) {
+        policy.personalization.vote(spam: spam, sender: facts.sender, topic: topic)
+        finishFeedback()
+    }
+
+    private func finishFeedback() {
+        feedback = true
+        result = nil
     }
 
     private func record(_ decision: Decision) {

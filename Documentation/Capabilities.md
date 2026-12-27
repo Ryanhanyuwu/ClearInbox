@@ -4,7 +4,7 @@
 |---|---|---|
 | Automatic SMS/MMS | Extension implemented | Requires signed device validation, system eligibility and user activation |
 | Spam, phishing and promotions | Local model and rules | English text only, no attachment inspection or network lookups |
-| Personalization | Sender feedback, phrases, three sensitivity levels | Explicit rules only, no feedback training |
+| Personalization | Opt-in topics, sender choices and bounded feedback | Local per installation, explicit manual feedback only |
 | Explanation | Manual analysis | No access to earlier system decisions |
 | Activity | Resettable manual totals | No automatic filtering statistics |
 | Recovery | Messages Junk review | No app deletion or inbox control |

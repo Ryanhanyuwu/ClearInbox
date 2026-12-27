@@ -17,6 +17,7 @@ struct Integrations: View {
 }
 
 struct InboxSettings: View {
+    @Binding var profile: Personalization
     @AppStorage("countChecks") private var counting = true
     @AppStorage("clearOnExit") private var clear = false
     @Query private var totals: [Totals]
@@ -33,6 +34,7 @@ struct InboxSettings: View {
                     }
                 }
                 Section {
+                    NavigationLink("Personalization") { PersonalizationSettings(profile: $profile) }
                     Toggle("Count manual checks", isOn: $counting)
                     Toggle("Clear Analyze in background", isOn: $clear)
                 } header: { Text("Privacy") } footer: {
