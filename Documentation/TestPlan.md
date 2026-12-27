@@ -7,3 +7,11 @@
 - Inspect storage and logs for synthetic body markers. Expect no message history, extension writes or network traffic. Automatic decisions must leave manual counters unchanged. Record OS, device, commit and observed behavior without personal identifiers.
 - Run `python Scripts/test_profiles.py` for positive app and filter fixtures plus rejected mismatches, expiry and device profiles. Use `actionlint` for workflow syntax. Confirm only iOS CI starts on push and the artifact contains tool versions and aggregate counts.
 - Before enabling TestFlight, inspect branch rules, environment reviewer and deployment branch restrictions. Confirm no signing secrets exist at repository level. For an authorized beta inspect the processed build on App Store Connect and verify both targets on device.
+
+## Interface acceptance
+
+- On clean install, read and dismiss onboarding without an account. Reopen the guide from Settings. Confirm the Home status changes only with the manual toggle and survives relaunch.
+- Check all five tabs in light and dark appearance, VoiceOver, Reduce Motion and accessibility text sizes. Check Home shortcuts and the service availability labels.
+- Test sender replacement across lists, phrase deletion, promotion overrides and old policy decoding. Swipe and Edit must remove only selected items.
+- Analyze starts empty without pasteboard access. Enter synthetic text, tap Check, then edit or clear before completion. A stale result must never replace a new request. Verify feedback and the clear-on-background switch.
+- Pause counting, check a message and verify totals stay unchanged. Reset counts and confirm rules remain. Activity should show no SMS history or sample email activity.

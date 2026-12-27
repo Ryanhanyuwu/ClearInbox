@@ -1,0 +1,47 @@
+import SwiftUI
+
+struct Recovery: View {
+    var body: some View {
+        Notice(symbol: "arrow.uturn.backward", title: "Recover a message",
+               detail: "In Messages, open Filters and look in Junk or Spam. Open the conversation and choose Not Junk or Not Spam if offered. You can also trust the sender in Rules for future checks.", color: .teal)
+    }
+}
+
+struct SetupGuide: View {
+    var welcome = false
+    @AppStorage("completedWelcome") private var welcomed = false
+    @AppStorage("confirmedSetup") private var confirmed = false
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 22) {
+                Image(systemName: "checkmark.shield.fill")
+                    .font(.system(size: 54)).foregroundStyle(.teal).accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(welcome ? "Welcome to ClearInbox" : "Set up text filtering")
+                        .font(.largeTitle.bold()).accessibilityAddTraits(.isHeader)
+                    Text("Spot unwanted promotions and possible scams on your iPhone. No account required.")
+                        .foregroundStyle(.secondary)
+                }
+                Notice(symbol: "lock.fill", title: "What stays private",
+                       detail: "The filter sees only eligible SMS and MMS from unknown senders that iOS sends it. ClearInbox can’t browse your inbox, screen iMessages or read other apps’ notifications. Manual checks use only what you enter.", color: .teal)
+                Divider()
+                Notice(symbol: "gearshape", title: "Enable in iPhone Settings",
+                       detail: "Open Settings → Apps → Messages, or Settings → Messages on iOS 17. Under Unknown & Spam or Text Message Filter, enable unknown sender screening if needed and select ClearInbox. Labels vary by iOS version.")
+                Recovery()
+                if !welcome {
+                    Toggle("I selected ClearInbox in Settings", isOn: $confirmed)
+                    Text("This reminder records your confirmation only. It doesn’t change or verify iPhone settings.")
+                        .font(.footnote).foregroundStyle(.secondary)
+                }
+            }.padding(24)
+        }
+        .safeAreaInset(edge: .bottom) {
+            if welcome {
+                PrimaryAction(title: "Continue", symbol: "arrow.right") { welcomed = true }
+                    .padding().background(.regularMaterial)
+            }
+        }
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}

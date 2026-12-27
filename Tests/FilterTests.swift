@@ -30,3 +30,25 @@ final class FilterTests: XCTestCase {
         XCTAssertEqual(try JSONDecoder().decode(Policy.self, from: data).rules, [])
     }
 }
+
+final class CategoryTests: XCTestCase {
+    func testExistingPolicyKeepsStrictPromotionBehavior() throws {
+        let legacy = Data(#"{"rules":[],"sensitivity":2}"#.utf8)
+        var policy = try JSONDecoder().decode(Policy.self, from: legacy)
+        XCTAssertNil(policy.flagPromotions)
+        XCTAssertTrue(Filter.check("", "Shop now", policy).junk)
+        policy.flagPromotions = false
+        XCTAssertFalse(Filter.check("", "Shop now", policy).junk)
+        XCTAssertTrue(Filter.check("", "Sign in https://example.invalid", policy).junk)
+    }
+
+    func testPromotionOverrideRespectsTrustedSenders() throws {
+        var policy = Policy()
+        policy.flagPromotions = true
+        policy.add(.trust, "store")
+        let restored = try JSONDecoder().decode(Policy.self, from: JSONEncoder().encode(policy))
+        XCTAssertEqual(restored, policy)
+        XCTAssertTrue(Filter.check("", "Shop now", restored).junk)
+        XCTAssertFalse(Filter.check("store", "Shop now", restored).junk)
+    }
+}

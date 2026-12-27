@@ -1,0 +1,70 @@
+import SwiftUI
+import SwiftData
+
+struct Integrations: View {
+    var body: some View {
+        List {
+            NavigationLink { SetupGuide() } label: {
+                Label("SMS & MMS setup", systemImage: "message")
+            }
+            Section("Unavailable in this version") {
+                ForEach(["Gmail", "Outlook"], id: \.self) { name in
+                    Notice(symbol: "envelope", title: name, detail: "No email access.", color: .secondary)
+                }
+            }
+        }.navigationTitle("Services")
+    }
+}
+
+struct InboxSettings: View {
+    @AppStorage("countChecks") private var counting = true
+    @AppStorage("clearOnExit") private var clear = false
+    @Query private var totals: [Totals]
+    @State private var resetting = false
+    @Environment(\.modelContext) private var context
+    @State private var failed = false
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section("Connections") {
+                    NavigationLink { Integrations() } label: {
+                        Label("Communication services", systemImage: "antenna.radiowaves.left.and.right")
+                    }
+                }
+                Section {
+                    Toggle("Count manual checks", isOn: $counting)
+                    Toggle("Clear Analyze in background", isOn: $clear)
+                } header: { Text("Privacy") } footer: {
+                    Text("Checks happen on this device. Only totals are counted. Senders and phrases you add to Rules are stored separately.")
+                }
+                Section {
+                    Button("Reset manual counts", role: .destructive) { resetting = true }
+                        .disabled((totals.first?.checks ?? 0) == 0)
+                } header: { Text("Data management") } footer: {
+                    Text("To remove a saved rule, swipe left on it in Rules.")
+                }
+                Section("Help") {
+                    NavigationLink { SetupGuide() } label: {
+                        Label("Setup and recovery", systemImage: "questionmark.circle")
+                    }
+                    DisclosureGroup("Filtering isn’t working") {
+                        Text("Confirm ClearInbox is selected in Messages settings. Only eligible texts from unknown senders are screened. Check trusted senders and sensitivity in Rules. If a rule won’t save, check free storage and the app’s signing configuration.")
+                    }
+                    DisclosureGroup("A message was misclassified") {
+                        Text("Review Junk or Spam in Messages. To correct future checks, add the exact sender in Rules. Only trust identities you’ve independently verified.")
+                    }
+                }
+            }.navigationTitle("Settings")
+            .confirmationDialog("Reset manual counts?", isPresented: $resetting, titleVisibility: .visible) {
+                Button("Reset counts", role: .destructive) {
+                    for total in totals { total.checks = 0; total.flagged = 0 }
+                    do { try context.save() } catch { context.rollback(); failed = true }
+                }
+            }
+            .alert("Couldn’t reset counts", isPresented: $failed) {
+                Button("OK") {}
+            } message: { Text("Check available storage and try again.") }
+        }
+    }
+}

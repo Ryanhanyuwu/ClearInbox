@@ -21,7 +21,7 @@ For an existing empty repository, replace the creation command with `git remote 
 
 ## Try it
 
-In Analyze enter “Verify your password https://example.invalid” and check for a phishing warning. Add a sender to test a trust override. Remove it by swiping in Rules. Strict also flags recognized promotions. These English heuristics and synthetic model can miss scams or flag legitimate messages. Never rely on a negative result as proof of safety.
+In Analyze enter “Verify your password https://example.invalid” and check for a phishing warning. Add a sender to test a trust override. Remove it by swiping in Rules. Strict flags recognized promotions by default. Override this in Rules → Categories. These English heuristics and synthetic model can miss scams or flag legitimate messages. Never rely on a negative result as proof of safety.
 
 For manual local Xcode signing only, replace org.example.ClearInbox throughout project.yml, Shared.entitlements and Core/Filter.swift with your unique identifier stem. Register both bundle IDs and the matching App Group in Apple Developer, enable the group for both targets and provision both under one team. Generate with `bash Scripts/generate.sh` on macOS and sign using Xcode. For Windows TestFlight builds keep the placeholders and follow the delivery guide. Select ClearInbox in Messages filtering settings. Settings paths vary by iOS version. Review Junk in Messages directly.
 
@@ -30,3 +30,7 @@ For manual local Xcode signing only, replace org.example.ClearInbox throughout p
 The checked-in model builds without Python. To regenerate on Linux with Python 3.12, install MLTraining/requirements.txt in a virtual environment and run `python MLTraining/train.py`. The export checks coefficient parity for all 32 synthetic combinations. Only Apple platforms can validate runtime predictions.
 
 [Architecture](Documentation/Architecture.md) · [Capabilities](Documentation/Capabilities.md) · [Roadmap](Documentation/Roadmap.md) · [Test plan](Documentation/TestPlan.md) · [Contributor instructions](AGENTS.md)
+
+## Finding your way around
+
+Home links to setup, rules and analysis. Setup confirmation is a personal reminder, not a live reading of iOS settings. Activity shows optional manual counts and how to recover texts in Messages. Rules manages sender lists, phrases and promotion preferences. Analyze checks only what you enter. Settings includes service availability, count controls, automatic draft clearing when backgrounded and help.

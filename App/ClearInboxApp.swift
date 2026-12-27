@@ -9,52 +9,47 @@ import SwiftData
 
 @main struct ClearInboxApp: App {
     var body: some Scene {
-        WindowGroup { Home() }.modelContainer(for: Totals.self)
+        WindowGroup { InboxTabs() }.modelContainer(for: Totals.self)
     }
 }
 
-struct Home: View {
+enum InboxTab: Hashable {
+    case home, activity, rules, analyze, settings
+}
+
+struct InboxTabs: View {
     @State private var policy = Policy.read()
     @State private var failed = false
-    @State private var tab = 0
-    @Query private var totals: [Totals]
+    @State private var tab = InboxTab.home
+    @AppStorage("completedWelcome") private var welcomed = false
 
     var body: some View {
         TabView(selection: $tab) {
-            NavigationStack {
-                List {
-                    Section {
-                        Label("Private by design", systemImage: "shield.lefthalf.filled")
-                            .font(.title2.bold()).foregroundStyle(.teal)
-                        Text("Check suspicious texts on this device. Message bodies stay out of your history.")
-                        Button("Analyze a message") { tab = 1 }
-                    }
-                    Section("Set up SMS & MMS filtering") {
-                        Text("In Settings, search for Unknown & Spam or open Messages → Unknown & Spam. Enable unknown sender filtering if needed and select ClearInbox.")
-                        Text("Only eligible unknown senders are screened. Review Junk in Messages to recover mistakes. iMessages aren’t screened.")
-                    }
-                    Section("Manual activity") {
-                        LabeledContent("Checks", value: String(totals.first?.checks ?? 0))
-                        LabeledContent("Flagged", value: String(totals.first?.flagged ?? 0))
-                        Button("Reset counts", role: .destructive) {
-                            totals.first?.checks = 0
-                            totals.first?.flagged = 0
-                        }
-                    }
-                }.navigationTitle("ClearInbox")
-            }.tabItem { Label("Overview", systemImage: "house") }.tag(0)
-            Analyze(policy: $policy).tabItem { Label("Analyze", systemImage: "magnifyingglass") }.tag(1)
-            Rules(policy: $policy).tabItem { Label("Rules", systemImage: "slider.horizontal.3") }.tag(2)
+            Home(tab: $tab, policy: policy)
+                .tabItem { Label("Home", systemImage: "house") }.tag(InboxTab.home)
+            Activity()
+                .tabItem { Label("Activity", systemImage: "clock") }.tag(InboxTab.activity)
+            Rules(policy: $policy)
+                .tabItem { Label("Rules", systemImage: "slider.horizontal.3") }.tag(InboxTab.rules)
+            Analyze(policy: $policy)
+                .tabItem { Label("Analyze", systemImage: "magnifyingglass") }.tag(InboxTab.analyze)
+            InboxSettings()
+                .tabItem { Label("Settings", systemImage: "gearshape") }.tag(InboxTab.settings)
         }
-        .tint(.teal)
-        .onChange(of: policy.rules) { save() }
-        .onChange(of: policy.sensitivity) { save() }
-        .alert("Rules unavailable to Messages", isPresented: $failed) {
-            Button("OK") {}
-        } message: { Text("Changes are in memory only. Check App Group signing and storage.") }
+        .tint(.blue)
+        .fullScreenCover(isPresented: Binding(get: { !welcomed }, set: { welcomed = !$0 })) {
+            NavigationStack { SetupGuide(welcome: true) }
+        }
+        .onChange(of: policy) { save() }
+        .alert("Rules couldn’t be saved", isPresented: $failed) {
+            Button("Retry") { save() }
+            Button("Dismiss", role: .cancel) {}
+        } message: {
+            Text("These changes apply only to manual checks this session. Messages will use the last saved rules. Check storage and App Group access.")
+        }
     }
 
-    func save() {
+    private func save() {
         do { try policy.publish() } catch { failed = true }
     }
 }

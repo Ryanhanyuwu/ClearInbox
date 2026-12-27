@@ -10,7 +10,12 @@ struct Rule: Codable, Hashable {
     let value: String
 }
 
-struct Policy: Codable {
+struct Policy: Codable, Equatable {
+    // Missing in older policies. Follow the existing sensitivity behavior by default.
+    var flagPromotions: Bool?
+    var sensitivityName: String {
+        sensitivity == 0 ? "Gentle" : sensitivity == 2 ? "Strict" : "Balanced"
+    }
     var rules: [Rule] = []
     var sensitivity = 1
     static var file: URL? {
@@ -69,11 +74,11 @@ enum Filter {
         let score = prediction?.featureValue(for: "risk")?.doubleValue
         let phishing = inputs["link"] == 1 && inputs["credentials"] == 1
         let threshold = policy.sensitivity == 0 ? 0.85 : policy.sensitivity == 2 ? 0.45 : 0.60
-        let flagged = phishing || (score ?? 0) >= threshold ||
-            (policy.sensitivity == 2 && inputs["promotion"] == 1)
+        let promotion = (policy.flagPromotions ?? (policy.sensitivity == 2)) && inputs["promotion"] == 1
+        let flagged = phishing || (score ?? 0) >= threshold || promotion
         let basis = phishing ? "Possible phishing" :
-            (score == nil ? "Rules only • model unavailable" :
-                (policy.sensitivity == 2 && inputs["promotion"] == 1 ? "Strict promotion rule" : "On-device model"))
+            (promotion ? "Promotion rule" :
+                (score == nil ? "Rules only • model unavailable" : "On-device model"))
         return Decision(junk: flagged, explanation: basis + "\n" +
             (reasons.isEmpty ? "No recognized warning signs." : reasons.joined(separator: " · ")))
     }
