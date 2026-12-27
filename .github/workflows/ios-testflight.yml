@@ -12,6 +12,7 @@ jobs:
     runs-on: macos-26
     timeout-minutes: 45
     env:
+      HOMEBREW_NO_AUTO_UPDATE: "1"
       APP_ID: ${{ vars.APP_BUNDLE_ID }}
       TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
     steps:

@@ -13,13 +13,17 @@ permissions:
 jobs:
   simulator:
     runs-on: ${{ inputs.intel && 'macos-26-intel' || 'macos-26' }}
-    timeout-minutes: 35
+    timeout-minutes: 45
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: "1"
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
       - name: Check synthetic signing fixtures
-        run: python3 Scripts/test_profiles.py
+        run: |
+          python3 Scripts/test_profiles.py
+          python3 Scripts/test_release.py
       - name: Generate Xcode project
         run: bash Scripts/generate.sh
       - name: Compile unsigned app and embedded extension

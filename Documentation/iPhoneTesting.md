@@ -33,3 +33,21 @@ Messages decides eligibility, placement and notifications. Allow may still land 
 - Compare a known contact, iMessage and a new unknown number with ClearInbox deselected. Do not attribute system filtering to ClearInbox. RCS is outside this test plan.
 - Open a misclassified thread in Junk or Spam and use Not Junk or Not Spam where available. Mark known if appropriate. Future rule changes cannot move existing messages.
 - Verify automatic checks do not change manual counts or create a history. Record only OS version, build, case ID, expected action and observed folder. Never capture real senders, bodies or codes.
+
+## 1.0.0 sign-off sheet
+
+No device was connected to the preparation workspace. All rows below await observed results. Use one iOS 17 device where available and one on the current release. Record the signed build number and OS per run. Keep phone numbers, SIM details and actual messages out of records.
+
+| Case | Acceptance condition | Result |
+|---|---|---|
+| A · Clean install | Filtering starts unselected and onboarding can be skipped | Pending |
+| B · Selection | Signed extension appears and remains selected after restart | Pending |
+| C · Eligible messages | Execute every text case above with fresh unknown senders over carrier SMS and supported MMS | Pending |
+| D · Negative controls | Compare deselected filter, known sender and other protocols without claiming attribution | Pending |
+| E · Group access | Toggle a unique phrase rule, close host and repeat on new threads before and after first unlock | Pending |
+| F · Recovery | Find the test thread in Messages and restore it using available system controls | Pending |
+| G · Privacy | Automatic traffic leaves no app activity or changed feedback. Test counters, reset and background clear independently | Pending |
+| H · Performance | With development signing and Instruments where available, record cold and warm extension time, peak memory, failures and pressure under repeated synthetic inputs | Pending |
+| I · Usability | Inspect contrast, largest text, VoiceOver order, Reduce Motion, disabled controls, setup and recovery in both appearances | Pending |
+
+If eligibility cannot be established, mark the case inconclusive and repeat using a new sender. Do not treat a simulator classification as carrier delivery evidence.

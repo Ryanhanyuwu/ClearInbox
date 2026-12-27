@@ -16,7 +16,7 @@ struct InboxSettings: View {
                 Section("Connections") {
                     NavigationLink { Integrations() } label: {
                         Label("Integrations", systemImage: "antenna.radiowaves.left.and.right")
-                    }
+                    }.accessibilityIdentifier("settings.integrations")
                 }
                 Section {
                     NavigationLink("Personalization") { PersonalizationSettings(profile: $profile) }

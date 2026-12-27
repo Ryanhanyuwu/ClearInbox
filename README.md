@@ -1,7 +1,9 @@
 # ClearInbox
 
+[1.0.0 release gates](Documentation/Release.md) · [Security and model audit](Documentation/ReleaseAudit.md) · [Store listing and release notes](Documentation/StoreListing.md) · [Support](Documentation/Support.md) · [Privacy](Documentation/Privacy.md)
+
 See the [Windows CI and TestFlight guide](Documentation/Delivery.md) for the existing public repository, signing and manual distribution.
-An iPhone prototype for iOS 17 and later. SwiftData sets the minimum version. Analyze a pasted message offline, adjust sensitivity, and override decisions with sender and phrase rules. The embedded IdentityLookup extension handles eligible unknown-sender SMS/MMS after activation. No iMessage scanning, message history access or email integration.
+An iPhone release candidate for iOS 17 and later. SwiftData sets the minimum version. Analyze a pasted message offline, adjust sensitivity, and override decisions with sender and phrase rules. The embedded IdentityLookup extension handles eligible unknown-sender SMS/MMS after activation. No iMessage scanning, message history access or email integration.
 
 ## Windows to GitHub Actions
 
